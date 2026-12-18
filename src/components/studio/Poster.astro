@@ -1,0 +1,164 @@
+---
+interface Props {
+  project: string
+}
+const { project } = Astro.props
+const range = (n: number) => Array.from({ length: n }, (_, i) => i)
+---
+
+<svg
+  viewBox='0 0 500 424'
+  class='poster'
+  aria-hidden='true'
+>
+  {
+    project === 'chess' && (
+      <g>
+        <rect
+          width='500'
+          height='424'
+          fill='#d7eac9'
+        />
+        <g transform='rotate(-15 250 212)'>
+          {range(10).map((y) =>
+            range(5).map((x) => (
+              <rect
+                x={x * 144 - 94 + (y % 2) * 72}
+                y={y * 72 - 110}
+                width='72.1'
+                height='72.1'
+                fill='#b0cd9f'
+              />
+            ))
+          )}
+        </g>
+        <g
+          transform='translate(0 5)'
+          stroke='#132214'
+          stroke-width='9'
+          stroke-linecap='round'
+          stroke-linejoin='round'
+        >
+          <path
+            d='M132 345h232v19H132zm20-30q0-46 73-88l-39-3-30 20-25-39 64-102 2-42 31 21 23-27 7 30q119 18 85 230Z'
+            fill='#132214'
+          />
+          <path
+            d='M145 321q0-56 62-87 38-18 40-49l-63 19-32 21-26-37 61-96 2-42 30 24 21-29 8 41q89 37 60 235Z'
+            fill='#f9f9f6'
+          />
+          <path
+            d='M180 139l19-8m-58 60 10-7m115-72q43 54-13 123m49 57h-97'
+            fill='none'
+          />
+          <path
+            d='M145 319h185l24 28H122Z'
+            fill='#f9f9f6'
+          />
+        </g>
+      </g>
+    )
+  }
+  {
+    project === 'sites' && (
+      <g>
+        <rect
+          width='500'
+          height='424'
+          fill='#20860e'
+        />
+        <g
+          transform='rotate(26 250 212)'
+          fill='none'
+          stroke='#a1e185'
+          stroke-width='1.6'
+        >
+          {range(8).map((y) =>
+            range(8).map((x) => (
+              <rect
+                x={x * 95 - 122}
+                y={y * 91 - 128}
+                rx='6'
+                width='81'
+                height='77'
+              />
+            ))
+          )}
+          {range(8).map((y) =>
+            range(8).map((x) => (
+              <path d={`M ${x * 95 - 122} ${y * 91 - 94}h81 m-34 -34v77`} />
+            ))
+          )}
+          <path
+            d='M-100 400Q92 75 245 181T540 -80'
+            stroke='#20860e'
+            stroke-width='76'
+          />
+          <path
+            d='M-100 400Q92 75 245 181T540 -80'
+            stroke='#bdea9b'
+            stroke-width='59'
+          />
+        </g>
+        <ellipse
+          cx='263'
+          cy='307'
+          rx='51'
+          ry='14'
+          fill='#124e18'
+        />
+        <path
+          fill='#fafaf5'
+          fill-rule='evenodd'
+          d='M250 308Q164 230 164 172a86 86 0 1 1 172 0Q336 230 250 308Zm0-170a34 34 0 1 0 .01 68A34 34 0 0 0 250 138'
+        />
+      </g>
+    )
+  }
+  {
+    project === 'search' && (
+      <g>
+        <rect
+          width='500'
+          height='424'
+          fill='#eae8e3'
+        />
+        <g transform='rotate(-14 250 212)'>
+          {range(10).map((y) => (
+            <path
+              stroke='#8c988c'
+              stroke-width='3'
+              stroke-dasharray='87 15 32 14 128 17'
+              d={`M${-132 + y * 21} ${y * 39 + 42}h730`}
+            />
+          ))}
+          <g
+            stroke='#44bf19'
+            stroke-width='44'
+            fill='none'
+          >
+            <>
+              <path
+                d='M309 264l67 101'
+                stroke-linecap='round'
+              />
+              <circle
+                cx='244'
+                cy='179'
+                r='105'
+                fill='#fcfcf8'
+              />
+            </>
+          </g>
+          <g
+            stroke='#152d15'
+            stroke-width='13'
+            stroke-linecap='round'
+          >
+            <path d='M199 144h58m-70 35h115m-103 35h88' />
+          </g>
+        </g>
+      </g>
+    )
+  }
+</svg>

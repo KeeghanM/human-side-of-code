@@ -1,0 +1,107 @@
+---
+import MainLayout from '../layouts/MainLayout.astro'
+import { services } from '../lib/studio'
+import Glyph from '../components/studio/Glyph.astro'
+export function getStaticPaths() {
+  return services.map((service) => ({
+    params: { service: service.slug },
+    props: { service },
+  }))
+}
+const { service } = Astro.props
+const { slug, title, headline, brief, steps, offer, action } = service
+const contact = '/contact?service=' + slug
+---
+
+<MainLayout
+  seo={{ title: title + ' | Human Side of Code', description: service.summary }}
+>
+  <main class='shell'>
+    <header class='service-intro page-intro'>
+      <div>
+        <p class='minor'>{title}</p>
+        <h1>{headline}</h1>
+        <p class='lead'>{brief}</p>
+        <a
+          class='pill primary'
+          href={contact}
+          >{action}</a
+        >
+      </div>
+      <Glyph name={slug} />
+    </header>
+    <section class='split ruled block-pad detail'>
+      <div class='intro'>
+        <h2>{offer}</h2>
+        {
+          slug === 'advisory' && (
+            <>
+              <>
+                <h3>£1,000 fixed fee</h3>
+                <p>
+                  Covers two days on one question, a written report and a
+                  handover. Implementation and ongoing support would be separate
+                  work.
+                </p>
+              </>
+            </>
+          )
+        }
+        {
+          slug === 'academy' && (
+            <>
+              <>
+                <h3>Pay what you can</h3>
+                <p>
+                  Free places and help with equipment are available. Groups of 8
+                  to 12 meet in person. Register your interest to hear about
+                  upcoming dates. No place is booked at this stage.
+                </p>
+                <a
+                  class='lined'
+                  href='/contact?service=general'
+                >
+                  Talk to us about a school or charity partnership
+                </a>
+              </>
+            </>
+          )
+        }
+      </div>
+      <div class='steps'>
+        {
+          steps.map(([title, body]) => (
+            <div>
+              <>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </>
+            </div>
+          ))
+        }
+        <a
+          class='pill dark'
+          href={contact}
+          >{action}</a
+        >
+      </div>
+    </section>
+    <nav
+      class='more-services ruled'
+      aria-label='Other services'
+    >
+      <span class='minor'>Also at HuSOC</span>{
+        services
+          .filter((s) => s.slug !== slug)
+          .map((s) => (
+            <a
+              class='lined'
+              href={'/' + s.slug}
+            >
+              {s.title}
+            </a>
+          ))
+      }
+    </nav>
+  </main>
+</MainLayout>

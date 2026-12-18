@@ -3,22 +3,11 @@ import { hygraphRequest } from '../../lib/hygraph-client.ts'
 import { query } from '../../lib/graphql-api.ts'
 import MainLayout from '../../layouts/MainLayout.astro'
 import Newsletter from '../../components/sign-up/newsletter.astro'
+import { useCMS, listArticles } from '../../lib/articles'
 export async function getStaticPaths() {
-  // Fetch all articles to generate static paths
-  // This is a simple query to get all articles with their slugs
-  const articlesQuery = query((q) => [q.articles({}, (a) => [a.slug])])
-  const articles = await hygraphRequest(articlesQuery)
-
-  // This will return an array of objects with the slug of each article
-  // This is used to generate static paths for each article
-  return [
-    ...articles.articles.map((article) => ({
-      params: { slug: article.slug },
-    })),
-  ]
+  if (!useCMS) return []
+  return (await listArticles()).map(({ slug }) => ({ params: { slug } }))
 }
-
-// This function will run at build time to generate the static page for each article
 const { slug } = Astro.params
 const articleQuery = query((q) => [
   q.article({ where: { slug } }, (a) => [
@@ -43,7 +32,6 @@ const { title, content, publishedAt } = article
   seo={{
     title: title,
     description: content.text.substring(0, 150) + '...',
-    canonical: `/articles/${slug}`,
   }}
   schema={{
     '@context': 'https://schema.org',
@@ -53,11 +41,11 @@ const { title, content, publishedAt } = article
     'articleBody': content.text,
   }}
 >
-  <main class='mx-auto max-w-3xl py-8 px-4 select-none'>
-    <h1 class='text-3xl font-bold text-primary-500'>{title}</h1>
+  <main class='shell essay block-pad'>
+    <h1 class=''>{title}</h1>
     {
       publishedAt && (
-        <p class='text-sm text-accent-700 italic'>
+        <p class='minor'>
           Published on {new Date(publishedAt).toLocaleDateString('en-GB')}
         </p>
       )

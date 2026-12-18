@@ -1,122 +1,264 @@
 ---
-import { Head } from 'astro-capo'
 import { SEO, type SEOProps } from 'astro-seo'
 import { Schema, type SchemaProps } from 'astro-seo-schema'
-import { ClientRouter } from 'astro:transitions'
 import ConsentAndAnalytics from '../components/consent-and-analytics.astro'
+import { MessageCircle, Earth } from '@lucide/astro'
 import '../styles/global.css'
-import NavBar from '../components/nav-bar/nav-bar.astro'
-import Footer from '../components/footer/footer.astro'
+import '../styles/studio.css'
 
 interface Props {
   seo: SEOProps
   schema?: SchemaProps<any>['item']
 }
-
 const { seo, schema } = Astro.props
-seo.title = seo.title || 'Human Side of Code'
-seo.description =
-  seo.description ||
-  'Bridging technical expertise and human-centred development in the tech industry.'
+const nav = [
+  ['Services', '/#services'],
+  ['Work', '/work'],
+  ['About', '/about'],
+  ['Articles', '/articles'],
+]
+const analytics = !!import.meta.env.POSTHOG_API_KEY
+const path = Astro.url.pathname.replace(/\/$/, '')
+const defaults = {
+  title: 'Human Side of Code',
+  description:
+    'Independent software studio in Newcastle upon Tyne. Bespoke engineering, technical advice, coaching and coding classes.',
+}
 ---
 
-<html lang='en'>
-  <Head>
+<!doctype html>
+<html lang='en-GB'>
+  <head>
     <meta charset='utf-8' />
     <meta
       name='viewport'
-      content='width=device-width'
+      content='width=device-width, initial-scale=1'
+    />
+    <meta
+      name='theme-color'
+      content='#f9f9f6'
     />
     <link
       rel='sitemap'
       href='/sitemap-index.xml'
     />
-    <SEO {...seo} />
-    {schema && <Schema item={schema} />}
-    <ConsentAndAnalytics />
     <link
       rel='icon'
       type='image/svg+xml'
       href='/favicon.svg'
     />
-    <ClientRouter />
     <link
-      rel='preconnect'
-      href='https://fonts.googleapis.com'
-    />
-    <link
-      rel='preconnect'
-      href='https://fonts.gstatic.com'
+      rel='preload'
+      href='/fonts/instrument.woff2'
+      as='font'
+      type='font/woff2'
       crossorigin
     />
-    <link
-      href='https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap'
-      rel='stylesheet'
+    <SEO
+      {...defaults}
+      canonical={new URL(Astro.url.pathname, Astro.site).href}
+      {...seo}
     />
-    <link
-      rel='stylesheet'
-      id='silktide-consent-manager-css'
-      href='/silktide-consent-manager.css'
+    <meta
+      property='og:image'
+      content={new URL('/share.jpg', Astro.site).href}
     />
-  </Head>
+    <meta
+      property='og:title'
+      content={seo.title || defaults.title}
+    />
+    <meta
+      property='og:description'
+      content={seo.description || defaults.description}
+    />
+    <meta
+      property='og:site_name'
+      content='Human Side of Code'
+    />
+    <meta
+      name='twitter:card'
+      content='summary_large_image'
+    />
+    {schema && <Schema item={schema} />}
+    {
+      analytics && (
+        <link
+          rel='stylesheet'
+          id='silktide-consent-manager-css'
+          href='/silktide-consent-manager.css'
+        />
+      )
+    }
+  </head>
   <body>
-    <NavBar />
-    <slot />
-    <Footer />
+    <a
+      class='skip'
+      href='#content'
+      >Skip to content</a
+    >
+    <header class='shell mast'>
+      <a
+        href='/'
+        class='brand'
+        ><img
+          src='/favicon.svg'
+          width='48'
+          height='40'
+          alt=''
+        />Human Side of Code</a
+      >
+      <nav
+        id='main-nav'
+        aria-label='Main navigation'
+      >
+        {
+          nav.map(([name, url]) => (
+            <a
+              aria-current={path === url ? 'page' : undefined}
+              href={url}
+            >
+              {name}
+            </a>
+          ))
+        }
+      </nav>
+      <a
+        class='pill primary hello'
+        aria-label="Let's talk"
+        href='/contact'
+        >Let's talk<MessageCircle
+          size={18}
+          stroke-width={2}
+        /></a
+      >
+      <button
+        hidden
+        class='menu-toggle'
+        aria-controls='main-nav'
+        aria-expanded='false'
+        aria-label='Open navigation'
+        ><span></span><span></span></button
+      >
+    </header>
+    <div
+      id='content'
+      tabindex='-1'
+    >
+      <slot />
+    </div>
+    <footer class='foot'>
+      <div class='shell'>
+        {
+          path !== '/contact' && (
+            <div class='outro'>
+              <div>
+                <>
+                  <p class='minor'>Get in touch</p>
+                  <h2>
+                    What's getting
+                    <br />
+                    in your way?
+                  </h2>
+                </>
+              </div>
+              <a
+                class='pill white'
+                href='/contact'
+              >
+                Talk to Keeghan
+                <MessageCircle size={20} />
+              </a>
+            </div>
+          )
+        }
+        <div class='foot-links'>
+          <div>
+            <a
+              class='brand'
+              href='/'
+              ><img
+                src='/favicon.svg'
+                width='48'
+                height='40'
+                loading='lazy'
+                alt=''
+              />Human Side of Code</a
+            >
+            <p><Earth size={17} />Newcastle upon Tyne, UK</p>
+            <a href='mailto:hello@humansideofcode.org'
+              >hello@humansideofcode.org</a
+            >
+          </div>
+          <nav aria-label='Studio'>
+            {nav.map(([name, url]) => <a href={url}>{name}</a>)}<a
+              href='/contact'>Contact</a
+            >
+          </nav>
+          <nav aria-label='Services'>
+            {
+              ['Engineering', 'Advisory', 'Coaching', 'Academy'].map((name) => (
+                <a href={'/' + name.toLowerCase()}>{name}</a>
+              ))
+            }
+          </nav>
+          <nav aria-label='Profiles'>
+            <a href='https://github.com/KeeghanM'>GitHub</a><a
+              href='https://www.linkedin.com/in/keeghan-mcgarry/'>LinkedIn</a
+            ><a href='https://keeghan.io'>Keeghan.io</a>
+          </nav>
+        </div>
+        <p class='company'>
+          Human Side of Code Ltd · Registered in England and Wales · 16784240<br
+          />Registered office · 83 Strathmore Road, Newcastle upon Tyne, NE3
+          5JS, UK
+        </p>
+        <div class='legal'>
+          <span>© {new Date().getFullYear()} Human Side of Code</span>
+          <a href='/legal/privacy'>Privacy</a><a href='/legal/terms'>Terms</a><a
+            href='/legal/cookies'>Cookies</a
+          >
+          {analytics && <button id='preferences'>Cookie settings</button>}
+        </div>
+      </div>
+    </footer>
+    {analytics && <ConsentAndAnalytics />}
+    <script>
+      const button = document.querySelector<HTMLButtonElement>('.menu-toggle')!
+      const menu = document.querySelector<HTMLElement>('#main-nav')!
+      const expand = (open: boolean) => {
+        button.setAttribute('aria-expanded', String(open))
+        button.setAttribute(
+          'aria-label',
+          (open ? 'Close' : 'Open') + ' navigation'
+        )
+        menu.classList.toggle('expanded', open)
+      }
+      button.hidden = false
+      menu.classList.add('interactive')
+      button.onclick = (event) => {
+        const open = !menu.classList.contains('expanded')
+        expand(open)
+        if (open && event.detail === 0) menu.querySelector('a')?.focus()
+      }
+      document.addEventListener('click', (e) => {
+        if (!button.contains(e.target as Node)) expand(false)
+      })
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && menu.classList.contains('expanded')) {
+          expand(false)
+          button.focus()
+        }
+      })
+      document.addEventListener('focusin', (e) => {
+        if (!(e.target as HTMLElement).closest('.mast')) expand(false)
+      })
+      document
+        .querySelector('#preferences')
+        ?.addEventListener('click', () =>
+          document
+            .querySelector<HTMLButtonElement>('#silktide-cookie-icon')
+            ?.click()
+        )
+    </script>
   </body>
 </html>
-
-<style is:global>
-  * {
-    scroll-behavior: smooth;
-    font-family:
-      'Inter',
-      system-ui,
-      -apple-system,
-      sans-serif;
-  }
-
-  :root {
-    --scroll-bar-color: hsl(104, 81%, 40%);
-  }
-
-  /* Custom scrollbar styles */
-  ::-webkit-scrollbar {
-    width: 8px;
-  }
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--scroll-bar-color);
-    border-radius: 999px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    opacity: 0.8;
-  }
-  ::-webkit-scrollbar-track {
-    background: #f1f1f1;
-  }
-</style>
-
-<script is:inline>
-  const changeScrollBarColor = () => {
-    const scrollTop = window.scrollY || document.documentElement.scrollTop
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-    const scrollPercent = scrollTop / maxScroll
-    const startSat = 81
-    const endSat = 0
-    const startLight = 40
-    const endLight = 0
-
-    const sat = Math.round(startSat + (endSat - startSat) * scrollPercent)
-    const light = Math.round(
-      startLight + (endLight - startLight) * scrollPercent
-    )
-
-    document.documentElement.style.setProperty(
-      '--scroll-bar-color',
-      `hsl(104, ${sat}%, ${light}%)`
-    )
-  }
-
-  window.addEventListener('scroll', changeScrollBarColor)
-  window.addEventListener('load', changeScrollBarColor)
-</script>

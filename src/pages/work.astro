@@ -1,0 +1,49 @@
+---
+import MainLayout from '../layouts/MainLayout.astro'
+import { projects } from '../lib/studio'
+import Poster from '../components/studio/Poster.astro'
+---
+
+<MainLayout
+  seo={{
+    title: 'Selected work | Human Side of Code',
+    description:
+      'Explore Keeghan’s projects in chess training, customer analytics and website search.',
+  }}
+>
+  <main class='shell'>
+    <header class='page-intro'>
+      <p class='minor'>Selected work</p>
+      <h1>From chessboards<br />to <em>boardrooms.</em></h1>
+      <p class='lead'>
+        A few things I've built, both on my own and with teams I've led in
+        previous roles.
+      </p>
+    </header>
+    {
+      projects.map((p) => (
+        <section
+          class='split block-pad case ruled'
+          id={p.slug}
+        >
+          <Poster project={p.slug} />
+          <div class='intro'>
+            <p class='minor'>{p.area}</p>
+            <h2>{p.title}</h2>
+            {p.story.map((para) => (
+              <p>{para}</p>
+            ))}
+            {p.slug === 'chess' && (
+              <a
+                class='lined'
+                href='https://www.chesstraining.app/'
+              >
+                Visit ChessTraining.app
+              </a>
+            )}
+          </div>
+        </section>
+      ))
+    }
+  </main>
+</MainLayout>

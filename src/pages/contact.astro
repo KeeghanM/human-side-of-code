@@ -1,197 +1,290 @@
 ---
-import Section from '../components/ui/section.astro'
 import MainLayout from '../layouts/MainLayout.astro'
-import Heading from '../components/ui/heading.astro'
-import { ArrowRight, Check, Mail, MessageCircle } from '@lucide/astro'
-import Pill from '../components/ui/pill.astro'
-import Button from '../components/ui/button.astro'
+import { services } from '../lib/studio'
+import { ChevronDown, Mail } from '@lucide/astro'
 ---
 
 <MainLayout
   seo={{
-    title: 'Get in Touch | Human Side of Code',
+    title: 'Get in touch | Human Side of Code',
     description:
-      'Have questions about our services? Want to discuss how we can help? Get in touch - no pressure, just a conversation.',
-  }}
-  schema={{
-    '@context': 'https://schema.org',
-    '@type': 'ContactPage',
-    'name': 'Contact Human Side of Code',
-    'url': 'https://www.humansideofcode.com/contact',
+      'Talk to Keeghan about a build, an independent technical review, coaching or the Academy.',
   }}
 >
-  <Section
-    classList='flex flex-col items-center justify-center min-h-[50vh] text-center space-y-8'
-  >
-    <Pill
-      theme='accent'
-      classList='mb-4'
-      >Get in Touch</Pill
-    >
-    <Heading
-      level={1}
-      text="Let's Have a Conversation"
-      highlight='Conversation'
-      classList='max-w-[70ch]'
-    />
-    <p class='text-xl max-w-[70ch]'>
-      Have questions about mentoring, consulting, or bootcamps? Want to discuss
-      how HuSOC can help you or your organisation?
-    </p>
-    <p class='text-lg max-w-[70ch]'>
-      Fill in the form below and I'll get back to you within 48 hours. No
-      pressure, no sales pitch - just an honest conversation.
-    </p>
-
-    <div class='w-full max-w-[600px] space-y-4 text-left'>
-      <div
-        id='form-success'
-        class='hidden bg-primary text-white rounded-lg p-6 text-center space-y-4'
+  <main class='shell split contact block-pad'>
+    <header>
+      <p class='minor'>Contact</p>
+      <h1>Let's <em>talk.</em></h1>
+      <p class='lead'>
+        Tell me what's going on, even if you're still figuring out what you
+        need. I read every enquiry myself.
+      </p>
+      <p class='availability'>
+        I take on a limited number of projects alongside my day job. I'll
+        confirm timing and costs before we get started.
+      </p>
+      <a
+        href='mailto:hello@humansideofcode.org'
+        class='email'
+        ><Mail size={18} />hello@humansideofcode.org</a
       >
-        <h3 class='text-2xl font-bold flex items-center justify-center gap-4'>
-          <Check />Message Sent!
-        </h3>
-        <p class='text-lg'>
-          Thanks for getting in touch. I'll respond within 48 hours.
-        </p>
-      </div>
-      <div
-        id='form-error'
-        class='hidden bg-red-100 text-red-900 rounded-lg p-4 text-center'
-      >
-        <p>
-          Something went wrong. Please try again or email me directly at <a
-            href='mailto:hello@humansideofcode.com'
-            class='underline'
-            >hello@humansideofcode.com</a
-          >
-        </p>
-      </div>
+    </header>
+    <div class='min-w-0'>
       <form
-        class='space-y-4'
-        id='contact-form'
+        class='enquiry'
+        method='post'
+        action='/api/contact'
       >
-        <div class='space-y-2'>
+        <label
+          >What can I help with?
+          <span class='select'
+            ><select name='service'>
+              <option value='general'>I'm not sure yet</option>
+              {
+                services.map((s) => (
+                  <option value={s.slug}>
+                    {s.title}
+                    {s.slug === 'advisory' ? ' · £1,000 review' : ''}
+                  </option>
+                ))
+              }
+            </select><ChevronDown size={18} /></span
+          >
+        </label>
+        <div class='fields'>
           <label
-            for='name'
-            class='block text-sm font-medium'
-            >Name *</label
+            >Your name<input
+              type='text'
+              name='name'
+              autocomplete='name'
+              maxlength='100'
+              required
+            /></label
           >
-          <input
-            type='text'
-            id='name'
-            name='name'
-            required
-            class='w-full px-4 py-2 rounded-lg border border-gray-300'
-            placeholder='Your name'
-          />
-        </div>
-        <div class='space-y-2'>
           <label
-            for='email'
-            class='block text-sm font-medium'
-            >Email *</label
+            >Email address<input
+              type='email'
+              name='email'
+              autocomplete='email'
+              maxlength='254'
+              required
+            /></label
           >
-          <input
-            type='email'
-            id='email'
-            name='email'
-            required
-            class='w-full px-4 py-2 rounded-lg border border-gray-300'
-            placeholder='your.email@example.com'
-          />
         </div>
-        <div class='space-y-2'>
-          <label
-            for='subject'
-            class='block text-sm font-medium'
-            >What's this about? *</label
-          >
-          <select
-            id='subject'
-            name='subject'
-            required
-            class='w-full px-4 py-2 rounded-lg border border-gray-300'
-          >
-            <option value=''>Select a topic</option>
-            <option value='mentoring'>1-on-1 Mentoring</option>
-            <option value='consulting'>Technical Consulting</option>
-            <option value='bootcamps'>Youth Bootcamps</option>
-            <option value='partnership'>Partnership Opportunities</option>
-            <option value='general'>General Enquiry</option>
-            <option value='other'>Something Else</option>
-          </select>
-        </div>
-        <div class='space-y-2'>
-          <label
-            for='message'
-            class='block text-sm font-medium'
-            >Your Message *</label
-          >
-          <textarea
-            id='message'
-            name='message'
-            required
-            rows='6'
-            class='w-full px-4 py-2 rounded-lg border border-gray-300'
-            placeholder="Tell me a bit about what you're looking for or how I can help..."
-          ></textarea>
-        </div>
-        <Button
-          id='submit-btn'
-          type='solid'
-          theme='secondary'
+        <fieldset
+          hidden
+          disabled
+          data-topic='engineering'
         >
-          Send Message <ArrowRight />
-        </Button>
+          <label
+            >Any dates or budget to work around? (optional)<input
+              name='constraints'
+              maxlength='220'
+            /></label
+          >
+        </fieldset>
+        <fieldset
+          hidden
+          disabled
+          data-topic='coaching'
+        >
+          <label
+            >Current role<input
+              name='current-role'
+              required
+              maxlength='100'
+            /></label
+          >
+          <label
+            >What would you like to work on?
+            <span class='select'
+              ><select name='areas'>
+                <option value='career-progression'>Career progression</option>
+                <option value='stakeholder-communication'>Communication</option>
+                <option value='technical-leadership'
+                  >Technical leadership</option
+                >
+                <option value='other'>Something else</option>
+              </select><ChevronDown size={18} /></span
+            >
+          </label>
+          <label
+            >Availability for a 15-minute chat (optional)<input
+              name='availability'
+              maxlength='180'
+            /></label
+          >
+        </fieldset>
+        <fieldset
+          hidden
+          disabled
+          data-topic='academy'
+        >
+          <p>
+            For under-18s, a parent or guardian should enquire using their own
+            contact details. Please leave children's names out of the message.
+          </p>
+          <label
+            >Learner's age group<span class='select'
+              ><select
+                name='age-range'
+                required
+              >
+                <option value=''>Choose an age group</option>
+                {
+                  ['Under 13', '13–16', '17–21', '22+'].map((group) => (
+                    <option>{group}</option>
+                  ))
+                }
+              </select><ChevronDown size={18} /></span
+            ></label
+          >
+          <label
+            >Course<span class='select'
+              ><select name='modules'>
+                <option value='not-sure'>Help me choose</option>
+                <option value='intro-to-coding'>Introduction to coding</option>
+                <option value='full-stack-101'>Full-stack 101</option>
+                <option value='portfolio-prep'>Portfolio preparation</option>
+              </select><ChevronDown size={18} /></span
+            ></label
+          >
+          <label class='check'
+            ><input
+              type='checkbox'
+              name='needs-assistance'
+            />I'd like to discuss a free place</label
+          >
+          <label class='check'
+            ><input
+              type='checkbox'
+              name='needs-equipment'
+            />I'd like help with equipment</label
+          >
+        </fieldset>
+        <label
+          ><span id='prompt'>What would you like to talk about?</span><textarea
+            required
+            name='message'
+            maxlength='4000'
+            rows='5'
+          ></textarea></label
+        >
+        <div
+          class='trap'
+          aria-hidden='true'
+        >
+          <label
+            >Leave this blank<input
+              name='website'
+              tabindex='-1'
+              autocomplete='off'
+            /></label>
+        </div>
+        <p class='notice'>
+          I'll only use these details to respond to your enquiry. <a
+            href='/legal/privacy'>Privacy policy</a>
+        </p>
+        <button class='pill primary'>Send enquiry</button>
       </form>
+      <div
+        id='response'
+        role='status'
+        tabindex='-1'
+      >
+      </div>
     </div>
-
-    <p class='text-lg italic max-w-[70ch] mx-auto'>
-      I aim to respond to all messages within 48 hours. If you haven't heard
-      back, check your spam folder or try emailing me directly.
-    </p>
-  </Section>
+  </main>
 </MainLayout>
-
 <script>
-  const form = document.getElementById('contact-form') as HTMLFormElement
-  const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement
-  const successMessage = document.getElementById('form-success') as HTMLElement
-  const errorMessage = document.getElementById('form-error') as HTMLElement
-
-  form?.addEventListener('submit', async (e) => {
+  const form = document.querySelector<HTMLFormElement>('.enquiry')!
+  const select = form.querySelector('select')!
+  const submit = form.querySelector('button')!
+  const prompt = form.querySelector('#prompt')!
+  const status = document.querySelector<HTMLElement>('#response')!
+  const isPreview = import.meta.env.PUBLIC_STUDIO_PREVIEW === 'true'
+  const variant: Record<string, string[]> = {
+    general: ['What would you like to talk about?', 'contact', 'message'],
+    engineering: [
+      'How do you do it today, and where does it get awkward?',
+      'contact',
+      'message',
+    ],
+    advisory: [
+      'What decision would you like a second opinion on?',
+      'contact',
+      'message',
+    ],
+    coaching: [
+      'What would you like to feel more confident doing?',
+      'mentoring-interest',
+      'struggling-with',
+    ],
+    academy: ['What would you like to learn?', 'bootcamp-interest', 'why'],
+  }
+  function customise() {
+    const [text, endpoint, name] = variant[select.value]
+    prompt.textContent = text
+    form.action = '/api/' + endpoint
+    form.querySelector('textarea')!.name = name
+    form.querySelectorAll('fieldset').forEach((group) => {
+      group.hidden = group.disabled = group.dataset.topic !== select.value
+    })
+    status.textContent = ''
+    submit.textContent = isPreview
+      ? 'Preview enquiry'
+      : select.value === 'academy'
+        ? 'Register interest'
+        : 'Send enquiry'
+  }
+  const chosen = new URLSearchParams(location.search).get('service')
+  if (chosen && Object.hasOwn(variant, chosen)) select.value = chosen
+  select.onchange = customise
+  customise()
+  form.onsubmit = async (e) => {
     e.preventDefault()
-
-    // Disable button and show loading state
-    submitBtn.disabled = true
-    submitBtn.innerHTML = '<span>Sending...</span>'
-
-    // Hide any previous messages
-    successMessage.classList.add('hidden')
-    errorMessage.classList.add('hidden')
-
-    try {
-      const formData = new FormData(form)
-
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        body: formData,
-      })
-
-      if (!response.ok) {
-        throw new Error('Submission failed')
-      }
-
-      // Show success message and hide form
-      form.classList.add('hidden')
-      successMessage.classList.remove('hidden')
-    } catch (error) {
-      // Show error message and re-enable button
-      errorMessage.classList.remove('hidden')
-      submitBtn.disabled = false
-      submitBtn.innerHTML = '<span>Send Message</span>'
-      console.error('Form submission error:', error)
+    if (submit.disabled) return
+    const data = new FormData(form)
+    if (
+      !String(data.get('name')).trim() ||
+      !form.querySelector('textarea')!.value.trim()
+    ) {
+      status.textContent = 'Please enter your name and a short message.'
+      return
     }
-  })
+    if (isPreview) {
+      const title = document.createElement('strong')
+      title.textContent = 'Preview only. Nothing has been sent.'
+      const message = document.createElement('p')
+      message.style.whiteSpace = 'pre-line'
+      message.style.overflowWrap = 'anywhere'
+      message.textContent = Array.from(data.entries())
+        .filter(([k, v]) => k !== 'website' && v)
+        .map(([k, v]) => k.replaceAll('-', ' ') + ': ' + v)
+        .join('\n')
+      status.replaceChildren(title, message)
+      status.focus()
+      return
+    }
+    submit.disabled = select.disabled = true
+    status.textContent = 'Sending…'
+    try {
+      const r = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        signal: AbortSignal.timeout(18000),
+      })
+      if (!r.ok) throw new Error()
+      form.hidden = true
+      status.textContent =
+        select.value === 'academy'
+          ? "Thanks, your interest is registered. I'll be in touch about future dates."
+          : "Thanks, I've received your enquiry. I'll be in touch by email."
+    } catch {
+      submit.disabled = select.disabled = false
+      status.textContent =
+        "I couldn't confirm delivery. Your message is still here. Please try again or email hello@humansideofcode.org."
+    }
+    status.focus()
+  }
 </script>

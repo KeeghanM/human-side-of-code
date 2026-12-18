@@ -1,0 +1,59 @@
+---
+interface Props {
+  name: string
+}
+const { name } = Astro.props
+const steps = Array.from({ length: 13 }, (_, i) => i)
+---
+
+<svg
+  class='glyph'
+  viewBox='0 0 112 96'
+  fill='none'
+  stroke='currentColor'
+  stroke-width='1.85'
+  aria-hidden='true'
+>
+  {
+    name === 'engineering' &&
+      steps.map((i) => (
+        <rect
+          x={10 + i * 3}
+          y='21'
+          width='54'
+          height='54'
+          rx='13'
+          transform={`rotate(${i * 7.5 - 45} ${37 + i * 3} 48)`}
+        />
+      ))
+  }
+  {
+    name === 'advisory' &&
+      steps.map((i) => (
+        <ellipse
+          cx='56'
+          cy='48'
+          rx='44'
+          ry='17'
+          transform={`rotate(${(i * 180) / 13} 56 48)`}
+        />
+      ))
+  }
+  {
+    name === 'coaching' &&
+      steps.map((i) => (
+        <path
+          d={`M 7 ${36 + i * 3} C 42 ${-44 + i * 7} 63 ${137 - i * 7} 105 ${60 - i * 3}`}
+        />
+      ))
+  }
+  {
+    name === 'academy' &&
+      steps.map((i) => (
+        <path
+          d={`M ${8 + i * 2.8} ${81 - i * 3} L 54 ${9 + i * 2.8} L ${104 - i * 2.8} ${81 - i * 3} Z`}
+          stroke-linejoin='round'
+        />
+      ))
+  }
+</svg>

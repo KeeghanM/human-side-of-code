@@ -1,0 +1,88 @@
+---
+import { Shuffle, RotateCcw } from '@lucide/astro'
+---
+
+<div class='sculpture'>
+  <div class='object'>
+    <img
+      alt='A single ribbed green cord woven into a knot'
+      src='/knot.webp'
+      width='1390'
+      height='1390'
+      fetchpriority='high'
+    />
+    <canvas
+      hidden
+      aria-hidden='true'
+    ></canvas>
+  </div>
+  <button
+    type='button'
+    hidden
+    class='unwind'
+  >
+    <Shuffle size={17} /><RotateCcw size={17} /><span>Untangle</span>
+  </button>
+</div>
+<script>
+  import Worker from '../../lib/strand.worker?worker'
+  const btn = document.querySelector<HTMLButtonElement>('.unwind')!
+  const stage = document.querySelector<HTMLElement>('.object')!
+  const poster = stage.querySelector('img')!
+  const canvas = stage.querySelector('canvas')!
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let open = false,
+    busy = false
+  let worker: Worker | undefined
+  btn.hidden = false
+  const swap = () => {
+    poster.src = open ? '/loop.webp' : '/knot.webp'
+    poster.alt = open
+      ? 'A single green loop'
+      : 'A single ribbed green cord woven into a knot'
+    poster
+      .decode()
+      .catch(() => {})
+      .finally(() => {
+        poster.style.opacity = '1'
+        canvas.hidden = true
+        busy = false
+      })
+  }
+  btn.addEventListener('click', () => {
+    if (busy) return
+    busy = true
+    open = !open
+    btn.classList.toggle('open', open)
+    btn.querySelector('span')!.textContent = open ? 'Tangle again' : 'Untangle'
+    const ctx = canvas.getContext('2d')
+    if (!ctx || motion.matches || !window.Worker) return swap()
+    const size =
+      (canvas.height =
+      canvas.width =
+        Math.min(660, Math.round(stage.offsetWidth * 1.25)))
+    const next = new Image()
+    next.src = open ? '/loop.webp' : '/knot.webp'
+    worker ??= new Worker()
+    const start = performance.now()
+    let time = 0
+    const frame = () => {
+      time = Math.min(1, (performance.now() - start) / 1050)
+      const eased = (1 - Math.cos(time * Math.PI)) / 2
+      worker!.postMessage({ size, amount: open ? eased : 1 - eased })
+    }
+    worker.onerror = () => {
+      worker?.terminate()
+      worker = undefined
+      swap()
+    }
+    worker.onmessage = ({ data }) => {
+      ctx.putImageData(new ImageData(data, size, size), 0, 0)
+      canvas.hidden = false
+      poster.style.opacity = '0'
+      if (time < 1) requestAnimationFrame(frame)
+      else swap()
+    }
+    frame()
+  })
+</script>
