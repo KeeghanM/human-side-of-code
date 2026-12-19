@@ -10,5 +10,5 @@
     "@components/*": ["src/components/*"],
     "@lib/*": ["src/lib/*"]
   },
-  "exclude": ["node_modules", "src/hygraph", "src/lib/graphql-api.ts"]
+  "exclude": ["dist", "node_modules", "src/hygraph", "src/lib/graphql-api.ts"]
 }

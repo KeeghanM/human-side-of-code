@@ -1,26 +1,14 @@
-export const prerender = false
-
 import type { APIRoute } from 'astro'
+import { getDetails, saveContact } from '../../../lib/brevo'
+export const prerender = false
 
 export const POST: APIRoute = async ({ request }) => {
   try {
-    const { email } = await request.json()
-    const response = await fetch('https://api.brevo.com/v3/contacts', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'api-key': `${import.meta.env.BREVO_API_KEY}`,
-      },
-      body: JSON.stringify({ email, listIds: [2] }), // 2 is the ID of the list we want to add the contact to "Registered Interest"
-    })
-    if (!response.ok) {
-      const err = await response.text()
-
-      return new Response(err, { status: 500 })
-    }
-
+    const { email } = await getDetails(request)
+    if (!email) return new Response(null, { status: 400 })
+    await saveContact(email, 2, {})
     return new Response(null, { status: 200 })
-  } catch (err) {
-    return new Response(JSON.stringify(err), { status: 500 })
+  } catch {
+    return new Response(null, { status: 503 })
   }
 }

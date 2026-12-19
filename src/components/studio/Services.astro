@@ -1,0 +1,26 @@
+---
+import { services } from '../../lib/studio'
+import Glyph from './Glyph.astro'
+---
+
+<section
+  id='services'
+  class='shell services block-pad'
+>
+  <h2 class='minor'>What we do</h2>
+  <div class='offer-grid'>
+    {
+      services.map((service) => (
+        <a
+          class='offer'
+          href={'/' + service.slug}
+        >
+          <Glyph name={service.slug} />
+          <h3>{service.title}</h3>
+          <p>{service.summary}</p>
+          <span class='lined'>Explore {service.slug}</span>
+        </a>
+      ))
+    }
+  </div>
+</section>

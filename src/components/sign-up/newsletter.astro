@@ -1,18 +1,57 @@
----
-import Heading from '../ui/heading.astro'
-import Section from '../ui/section.astro'
-import SignUp from './sign-up'
----
-
-<Section>
-  <Heading
-    level={2}
-    text='Sign up to the newsletter'
-  />
-  <p>
-    If you want to stay updated with my latest articles, signup below. We won't
-    use the newsletter for anything other than notifying you of new content.
-    Promise.
+<section class='shell block-pad newsletter'>
+  <h2>New articles by email</h2>
+  <p>Just a note when I publish something new. Unsubscribe at any time.</p>
+  <form
+    action='/api/newsletter-signup/sign-up'
+    method='post'
+  >
+    <label
+      for='newsletter-email'
+      class='sr-only'
+      >Email address</label
+    >
+    <input
+      type='email'
+      maxlength='254'
+      required
+      name='email'
+      id='newsletter-email'
+      autocomplete='email'
+      placeholder='Your email address'
+    />
+    <button class='pill primary'>Subscribe</button>
+  </form>
+  <p
+    role='status'
+    aria-live='polite'
+  >
   </p>
-  <SignUp client:visible />
-</Section>
+</section>
+<script>
+  const form = document.querySelector<HTMLFormElement>('.newsletter form')!
+  const button = form.querySelector('button')!
+  const status = form.nextElementSibling!
+  if (import.meta.env.PUBLIC_STUDIO_PREVIEW === 'true') {
+    button.disabled = true
+    status.textContent =
+      'Email subscriptions are disabled in this private preview.'
+  }
+  form.onsubmit = async (e) => {
+    e.preventDefault()
+    button.disabled = true
+    status.textContent = 'Subscribing…'
+    try {
+      const r = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+      })
+      if (!r.ok) throw new Error()
+      form.hidden = true
+      status.textContent = "You're on the list. Thanks for reading!"
+    } catch {
+      status.textContent =
+        "We couldn't confirm your subscription. Please try again later."
+      button.disabled = false
+    }
+  }
+</script>

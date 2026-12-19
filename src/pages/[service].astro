@@ -1,0 +1,165 @@
+---
+import MainLayout from '../layouts/MainLayout.astro'
+import { services } from '../lib/studio'
+import Glyph from '../components/studio/Glyph.astro'
+export function getStaticPaths() {
+  return services.map((service) => ({
+    params: { service: service.slug },
+    props: { service },
+  }))
+}
+const { service } = Astro.props
+const { slug, title, headline, brief, steps, offer, action } = service
+const contact = '/contact?service=' + slug
+---
+
+<MainLayout
+  seo={{
+    title:
+      (slug === 'advisory' ? 'Fractional CTO & technical reviews' : title) +
+      ' | Human Side of Code',
+    description: service.summary,
+  }}
+>
+  <main class='shell'>
+    <header class='service-intro page-intro'>
+      <div>
+        <p class='minor'>
+          {slug === 'advisory' ? 'Advisory · Fractional CTO' : title}
+        </p>
+        <h1>{headline}</h1>
+        <p class='lead'>{brief}</p>
+        <a
+          class='pill primary'
+          href={slug === 'advisory' ? '#support' : contact}
+          >{slug === 'advisory' ? 'Ways to work together' : action}</a
+        >
+      </div>
+      <Glyph name={slug} />
+    </header>
+    {
+      slug === 'advisory' && (
+        <section
+          class='split ruled block-pad detail'
+          id='support'
+        >
+          <div>
+            <p class='minor'>Ongoing leadership</p>
+            <h2>Fractional CTO support</h2>
+          </div>
+          <div class='intro'>
+            <h3>Who owns the decision after the meeting?</h3>
+            <p>
+              If you're the founder, it's probably you. I can work alongside you
+              and your team to decide what to build, challenge a supplier's
+              proposal or get a stalled project moving again.
+            </p>
+            <p>
+              We agree which decisions I'll own, what your team will take on and
+              how we'll know it's working. Time and fees depend on the support
+              you need.
+            </p>
+            <a
+              class='pill dark'
+              href='/contact?service=cto'
+            >
+              Discuss CTO support
+            </a>
+          </div>
+        </section>
+      )
+    }
+    <section
+      class='split ruled block-pad detail'
+      id={slug === 'advisory' ? 'review' : undefined}
+    >
+      <div class='intro'>
+        <h2>{offer}</h2>
+        {
+          slug === 'engineering' && (
+            <>
+              <p>
+                Some mistakes are easy to catch with a rule. Others need someone
+                to read the notes, check a second system and make a judgement.
+                An AI agent can do the digging and leave that judgement with
+                your team.
+              </p>
+              <a
+                class='lined'
+                href='/work#workflow'
+              >
+                See an agentic workflow
+              </a>
+            </>
+          )
+        }
+        {
+          slug === 'advisory' && (
+            <>
+              <h3>£1,000 fixed fee</h3>
+              <p>
+                Two days on one question. You get a written recommendation and a
+                handover to your team. Any work to put the decision into
+                practice is priced separately.
+              </p>
+            </>
+          )
+        }
+        {
+          slug === 'academy' && (
+            <>
+              <>
+                <h3>Pay what you can</h3>
+                <p>
+                  Free places and help with equipment are available. Groups of 8
+                  to 12 meet in person. Register your interest to hear about
+                  upcoming dates. No place is booked at this stage.
+                </p>
+                <a
+                  class='lined'
+                  href='/contact?service=general'
+                >
+                  Talk to us about a school or charity partnership
+                </a>
+              </>
+            </>
+          )
+        }
+      </div>
+      <div class='steps'>
+        {
+          steps.map(([title, body]) => (
+            <div>
+              <>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </>
+            </div>
+          ))
+        }
+        <a
+          class='pill dark'
+          href={contact}
+          >{action}</a
+        >
+      </div>
+    </section>
+    <nav
+      class='more-services ruled'
+      aria-label='Other services'
+    >
+      <span class='minor'>Also at HuSOC</span>{
+        services
+          .filter((s) => s.slug !== slug)
+          .map((s) => (
+            <a
+              class='lined'
+              href={'/' + s.slug}
+            >
+              {s.title}
+            </a>
+          ))
+      }
+    </nav>
+  </main>
+</MainLayout>

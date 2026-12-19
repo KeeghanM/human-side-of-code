@@ -6,7 +6,12 @@
   is:inline
   src='/silktide-consent-manager.js'
 ></script>
-<script>
+<script
+  define:vars={{
+    projectKey: import.meta.env.POSTHOG_API_KEY,
+    host: import.meta.env.POSTHOG_HOST,
+  }}
+>
   // @ts-nocheck
   !(function (t, e) {
     var o, n, p, r
@@ -16,25 +21,29 @@
       (e.init = function (i, s, a) {
         function g(t, e) {
           var o = e.split('.')
-          2 == o.length && ((t = t[o[0]]), (e = o[1])),
+          ;(2 == o.length && ((t = t[o[0]]), (e = o[1])),
             (t[e] = function () {
               t.push([e].concat(Array.prototype.slice.call(arguments, 0)))
-            })
+            }))
         }
-        ;((p = t.createElement('script')).type = 'text/javascript'),
+        ;(((p = t.createElement('script')).type = 'text/javascript'),
           (p.async = !0),
           (p.src = s.api_host + '/static/array.js'),
           (r = t.getElementsByTagName('script')[0]).parentNode.insertBefore(
             p,
             r
-          )
+          ))
         var u = e
         for (
           void 0 !== a ? (u = e[a] = []) : (a = 'posthog'),
             u.people = u.people || [],
             u.toString = function (t) {
               var e = 'posthog'
-              return 'posthog' !== a && (e += '.' + a), t || (e += ' (stub)'), e
+              return (
+                'posthog' !== a && (e += '.' + a),
+                t || (e += ' (stub)'),
+                e
+              )
             },
             u.people.toString = function () {
               return u.toString(1) + '.people (stub)'
@@ -52,8 +61,8 @@
       }),
       (e.__SV = 1))
   })(document, window.posthog || [])
-  posthog.init('phc_HxIlbw6cHqiGxB6kJTOjIG68u0SqmqfupSx2rRLcs3S', {
-    api_host: 'https://eu.i.posthog.com',
+  posthog.init(projectKey, {
+    api_host: host || 'https://eu.i.posthog.com',
     person_profiles: 'identified_only',
     cookieless_mode: 'on_reject',
   })
@@ -61,7 +70,7 @@
 
   silktideCookieBannerManager.updateCookieBannerConfig({
     background: {
-      showBackground: true,
+      showBackground: false,
     },
     cookieIcon: {
       position: 'bottomRight',
@@ -71,7 +80,7 @@
         id: 'necessary',
         name: 'Necessary',
         description:
-          '<p>These cookies are necessary for the website to function properly and cannot be switched off. They help with things like logging in and setting your privacy preferences.</p>',
+          '<p>These cookies are necessary for the website to function properly and cannot be switched off. Your browser stores your privacy preferences so it can remember your choices.</p>',
         required: true,
         onAccept: function () {},
       },
@@ -80,7 +89,7 @@
         name: 'Analytics',
         description:
           '<p>These cookies help us improve the site by tracking which pages are most popular and how visitors move around the site.</p>',
-        defaultValue: true,
+        defaultValue: false,
         onAccept: function () {
           posthog.opt_in_capturing()
         },
@@ -92,7 +101,7 @@
     text: {
       banner: {
         description:
-          '<p>We use cookies on our site to enhance your user experience, provide personalized content, and analyse our traffic. <a href="/cookies" target="_blank">Cookie Policy.</a></p>',
+          '<p>Can we use analytics cookies to learn which pages people find useful? <a href="/legal/cookies" target="_blank">Cookie Policy.</a></p>',
         acceptAllButtonText: 'Accept all',
         acceptAllButtonAccessibleLabel: 'Accept all cookies',
         rejectNonEssentialButtonText: 'Reject non-essential',
@@ -101,7 +110,7 @@
         preferencesButtonAccessibleLabel: 'Toggle preferences',
       },
       preferences: {
-        title: 'Customize your cookie preferences',
+        title: 'Customise your cookie preferences',
         description:
           '<p>We respect your right to privacy. You can choose not to allow some types of cookies. Your cookie preferences will apply across our website.</p>',
         creditLinkText: 'Get this banner for free',
@@ -109,7 +118,7 @@
       },
     },
     position: {
-      banner: 'center',
+      banner: 'bottomLeft',
     },
   })
 </script>

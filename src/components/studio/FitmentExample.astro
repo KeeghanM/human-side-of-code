@@ -1,0 +1,730 @@
+---
+import { createHash } from 'node:crypto'
+import { RotateCcw, Check, X, ShoppingBag } from '@lucide/astro'
+
+// Synthetic records for the illustration. Both the format and the hash are demo-only.
+const vehicles = [
+  ['VX-2', '2022', 'FWD'],
+  ['VX-2', '2023', 'AWD'],
+  ['VX-2', '2024', 'FWD'],
+  ['EX-9', '2023', 'AWD'],
+  ['EX-9', '2024', 'FWD'],
+  ['EX-9', '2024', 'AWD'],
+].map(([series, year, drive]) => ({ series, year, drive, seats: 5 }))
+const token = (row: (typeof vehicles)[number]) =>
+  createHash('sha256')
+    .update(JSON.stringify(row))
+    .digest('hex')
+    .slice(0, 8)
+    .toUpperCase()
+const keys = vehicles.map(token)
+const alternatives = vehicles.map((v) => token({ ...v, seats: 7 }))
+const all = [...keys, ...alternatives]
+if (new Set(all).size !== all.length)
+  throw new Error('Ambiguous example fitment')
+const size = (value: unknown) => Buffer.byteLength(JSON.stringify(value))
+const raw = size(vehicles),
+  compact = size(keys)
+const selected = 2
+---
+
+<figure
+  id='pipeline'
+  class='pipeline'
+  data-fitment
+>
+  <header class='pipe-top'>
+    <div>
+      <p>Interactive example · Boot liner</p>
+      <h3>From vehicle data to Shopify</h3>
+    </div>
+    <button
+      class='replay'
+      type='button'
+      hidden
+      ><RotateCcw size={16} /> Replay</button
+    >
+  </header>
+  <div class='circuit'>
+    <div class='source'>
+      <h4>Vehicle records <span>{raw} B</span></h4>
+      <div
+        class='fields-row'
+        aria-hidden='true'
+      >
+        <span>Series</span><span>Year</span><span>Drive</span><span>Seats</span>
+      </div>
+      <div class='tracks'>
+        {
+          vehicles.map((v, i) => (
+            <button
+              type='button'
+              class='row'
+              aria-pressed={i === selected ? 'true' : 'false'}
+              aria-label={`Trace ${v.series}, ${v.year}, ${v.drive}, ${v.seats} seats`}
+              data-alternate={alternatives[i]}
+              data-model={`${v.series} · ${v.year} · ${v.drive}`}
+            >
+              <>
+                <span>{v.series}</span>
+                <span>{v.year}</span>
+                <span>{v.drive}</span>
+                <span>{v.seats}</span>
+              </>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <div
+      class='processor'
+      aria-hidden='true'
+    >
+      <svg
+        viewBox='0 0 320 264'
+        preserveAspectRatio='none'
+      >
+        {
+          keys.map((_, i) => {
+            const y = i * 44 + 22
+            const d = `M0 ${y} C85 ${y} 72 132 160 132 S235 ${y} 320 ${y}`
+            return (
+              <g class:list={['wire', { picked: i === selected }]}>
+                <>
+                  <path d={d} />
+                  <path
+                    class='signal'
+                    d={d}
+                    pathLength='100'
+                  />
+                </>
+              </g>
+            )
+          })
+        }
+      </svg>
+      <div class='chip'><span>#</span>Hash</div>
+    </div>
+    <div class='destination'>
+      <h4>
+        <ShoppingBag size={18} />Shopify metafield <span>{compact} B</span>
+      </h4>
+      <p class='field-name'>demo.fit_codes</p>
+      <ol
+        class='tracks'
+        aria-label='Stored example hashes'
+      >
+        {
+          keys.map((key, i) => (
+            <li
+              class:list={['key', { picked: i === selected }]}
+              data-key={key}
+            >
+              <>
+                <span aria-hidden='true'>{String(i + 1).padStart(2, '0')}</span>
+                <code>{key}</code>
+              </>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+  <div class='lookup'>
+    <div>
+      <h4>Will the liner fit?</h4>
+      <p class='model'>
+        {vehicles[selected].series} · {vehicles[selected].year} · {
+          vehicles[selected].drive
+        }
+      </p>
+    </div>
+    <fieldset>
+      <legend class='sr-only'>Seats in the shopper’s car</legend>
+      {
+        [5, 7].map((n) => (
+          <label>
+            <>
+              <input
+                type='radio'
+                name='seat-count'
+                value={n}
+                checked={n === 5}
+              />
+              <span>{n} seats</span>
+            </>
+          </label>
+        ))
+      }
+    </fieldset>
+    <output
+      aria-live='polite'
+      aria-atomic='true'
+    >
+      <code>{keys[selected]}</code>
+      <span class='yes'><Check size={18} /> Fits</span>
+      <span
+        class='no'
+        hidden
+        ><X size={18} /> No match</span
+      >
+    </output>
+  </div>
+  <figcaption>
+    <p>
+      Pick a row to trace its hash. Change the seat count to test a different
+      car.
+    </p>
+    <p>
+      Fictional data and a simulated Shopify field. This demo uses the first
+      eight characters of a SHA-256 hash. The sizes compare the two JSON lists.
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-fitment]')!
+  const rows = [...root.querySelectorAll<HTMLButtonElement>('.row')]
+  const wires = [...root.querySelectorAll<SVGGElement>('.wire')]
+  const keys = [...root.querySelectorAll<HTMLElement>('[data-key]')]
+  const stored = keys.map((item) => item.dataset.key!)
+  const replay = root.querySelector<HTMLButtonElement>('.replay')!
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let current = rows.findIndex(
+    (row) => row.getAttribute('aria-pressed') === 'true'
+  )
+  let frame = 0
+
+  function resetMotion() {
+    cancelAnimationFrame(frame)
+    root.classList.remove('running')
+    for (const item of [...rows, ...keys, ...wires])
+      item.classList.remove('tracing')
+    keys.forEach((key, i) => {
+      key.querySelector('code')!.textContent = stored[i]
+    })
+  }
+  function trace(only?: number) {
+    resetMotion()
+    if (motion.matches) return
+    const lanes = rows
+      .map((_, i) => i)
+      .filter((i) => only === undefined || i === only)
+    // Separate runs by a frame so a second click cleanly replaces a running trace.
+    frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame((start) => {
+        root.classList.add('running')
+        lanes.forEach((i, order) => {
+          for (const item of [rows[i], wires[i], keys[i]]) {
+            item.style.setProperty('--delay', order * 160 + 'ms')
+            item.classList.add('tracing')
+          }
+        })
+        function animate(t: number) {
+          const elapsed = t - start
+          lanes.forEach((i, order) => {
+            const age = elapsed - order * 160 - 480
+            if (age < 0) return
+            const code = keys[i].querySelector('code')!
+            const tick = Math.floor(age / 40)
+            const value = stored[i]
+              .split('')
+              .map((c, j) =>
+                j < tick
+                  ? c
+                  : '0123456789ABCDEF'[(tick * 7 + j * 5 + i * 3) % 16]
+              )
+              .join('')
+            if (code.textContent !== value) code.textContent = value
+          })
+          if (elapsed < 1000 + (lanes.length - 1) * 160)
+            frame = requestAnimationFrame(animate)
+          else resetMotion()
+        }
+        frame = requestAnimationFrame(animate)
+      })
+    })
+  }
+  function lookup() {
+    const row = rows[current]
+    const seats = root.querySelector<HTMLInputElement>('input:checked')!.value
+    const hash = seats === '5' ? stored[current] : row.dataset.alternate!
+    const match = stored.includes(hash)
+    root.querySelector('.model')!.textContent = row.dataset.model!
+    root.querySelector('output code')!.textContent = hash
+    root.querySelector<HTMLElement>('.yes')!.hidden = !match
+    root.querySelector<HTMLElement>('.no')!.hidden = match
+    root.classList.toggle('unmatched', !match)
+  }
+  rows.forEach((row, i) =>
+    row.addEventListener('click', () => {
+      current = i
+      rows.forEach((item, j) => {
+        item.setAttribute('aria-pressed', String(j === current))
+        keys[j].classList.toggle('picked', j === current)
+        wires[j].classList.toggle('picked', j === current)
+      })
+      lookup()
+      trace(i)
+    })
+  )
+  root.querySelector('fieldset')!.addEventListener('change', lookup)
+  replay.addEventListener('click', () => trace())
+  function syncMotion() {
+    resetMotion()
+    replay.hidden = motion.matches
+  }
+  syncMotion()
+  lookup()
+  motion.addEventListener('change', syncMotion)
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect()
+        trace()
+      }
+    },
+    { threshold: 0.35 }
+  )
+  observer.observe(root.querySelector('.circuit')!)
+</script>
+
+<style>
+  .pipeline {
+    --lit: #adf983;
+    --faint: #abc1ac;
+    --rail: #344c39;
+    --line-h: clamp(2.7rem, 3.65vw, 3.4rem);
+    --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    grid-column: 1/-1;
+    background: #0b1c11;
+    border-radius: 1.25rem;
+    color: var(--paper);
+    padding: clamp(1.15rem, 3.8vw, 4rem);
+    overflow: hidden;
+    min-width: 0;
+  }
+  .pipe-top,
+  .lookup,
+  h4,
+  output,
+  output span,
+  .replay,
+  .key,
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .pipe-top,
+  .lookup,
+  .key {
+    justify-content: space-between;
+  }
+  .pipe-top p,
+  .model,
+  figcaption,
+  .fields-row,
+  .field-name {
+    font-size: 0.95rem;
+    color: var(--faint);
+  }
+  .pipe-top p {
+    color: var(--lit);
+    margin-bottom: 0.55rem;
+  }
+  .pipe-top h3 {
+    font-size: clamp(1.9rem, 3.1vw, 3.35rem);
+  }
+  .replay {
+    border: 1px solid #738d78;
+    border-radius: 2rem;
+    padding: 0.65rem 1rem;
+    font-weight: 550;
+    flex-shrink: 0;
+  }
+  .circuit {
+    margin: clamp(1.75rem, 3.7vw, 3.5rem) 0;
+    display: grid;
+    grid-template-columns: 37% 33% 30%;
+    align-items: end;
+  }
+  h4 {
+    font-size: clamp(1rem, 1.45vw, 1.4rem);
+    font-weight: 570;
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+  }
+  h4 span {
+    margin-left: auto;
+    color: var(--lit);
+    font: 500 0.95rem var(--mono);
+  }
+  .fields-row,
+  .row {
+    display: grid;
+    grid-template-columns: 1.18fr 1fr 1fr 0.85fr;
+    align-items: center;
+    text-align: left;
+    padding-inline: clamp(0.55rem, 1.15vw, 1rem);
+  }
+  .fields-row,
+  .field-name {
+    height: 3rem;
+    line-height: 3rem;
+  }
+  .field-name {
+    font-family: var(--mono);
+    letter-spacing: 0;
+  }
+  .fields-row span:last-child,
+  .row span:last-child {
+    text-align: right;
+  }
+  .row,
+  .key,
+  .model,
+  code {
+    font: 500 clamp(0.93rem, 1.35vw, 1.25rem) var(--mono);
+    letter-spacing: 0;
+  }
+  .row,
+  .key {
+    width: 100%;
+    height: var(--line-h);
+    border-block: 1px solid transparent;
+    border-top-color: var(--rail);
+    color: #e2efe4;
+  }
+  .row {
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+  .row[aria-pressed='true'],
+  .key.picked {
+    background: #23442b;
+    border-color: #4e8a53;
+    color: var(--lit);
+  }
+  .row[aria-pressed='true'] {
+    border-radius: 0.4rem 0 0 0.4rem;
+  }
+  .key.picked {
+    border-radius: 0 0.4rem 0.4rem 0;
+  }
+  .key {
+    padding: 0 1rem;
+  }
+  .key span {
+    color: var(--faint);
+    font-size: 0.875rem;
+  }
+  .key code {
+    letter-spacing: 0.09em;
+  }
+  .processor {
+    height: calc(6 * var(--line-h));
+    display: grid;
+    place-items: center;
+    position: relative;
+    background: radial-gradient(#8fcc8a30 0.85px, transparent 1px) center / 13px
+      13px;
+  }
+  .processor svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    overflow: visible;
+  }
+  .wire {
+    fill: none;
+    stroke: #456449;
+    stroke-width: 1.3;
+  }
+  .wire.picked {
+    stroke: var(--lit);
+    stroke-width: 2;
+  }
+  .signal {
+    stroke: #c6ff9c;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 10 112;
+    stroke-dashoffset: 11;
+    opacity: 0;
+  }
+  .chip {
+    width: clamp(4.5rem, 6.8vw, 6.5rem);
+    aspect-ratio: 1;
+    border: 1px solid #97d38a;
+    border-radius: 24%;
+    background: #163c20;
+    color: var(--lit);
+    position: relative;
+    box-shadow:
+      0 0 0 6px #17351e,
+      0 0 0 7px #6cb76988,
+      0 0 55px #5dce432b;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    font-weight: 540;
+    font-size: 0.88rem;
+  }
+  .chip span {
+    font-weight: 600;
+    font-size: clamp(2rem, 3.2vw, 3rem);
+    line-height: 1;
+  }
+  .lookup {
+    border-block: 1px solid var(--rail);
+    padding: 1.5rem 0;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .model {
+    margin-top: 0.5rem;
+    font-size: 1rem;
+    letter-spacing: 0;
+  }
+  fieldset {
+    display: flex;
+    padding: 4px;
+    background: #233d29;
+    border-radius: 2rem;
+  }
+  label {
+    position: relative;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  label span {
+    display: block;
+    padding: 0.65rem 1.25rem;
+    border-radius: 2rem;
+    font-weight: 560;
+  }
+  input:checked + span {
+    color: #102915;
+    background: var(--lit);
+  }
+  button:focus-visible,
+  input:focus-visible + span {
+    outline: 3px solid var(--lit);
+    outline-offset: 3px;
+  }
+  output {
+    gap: 0.95rem;
+  }
+  output span {
+    color: var(--lit);
+    font-weight: 560;
+    min-width: 6.6rem;
+    gap: 0.35rem;
+  }
+  output span.no {
+    color: #ffd6a4;
+  }
+  .unmatched .key.picked {
+    background: transparent;
+    color: #e2efe4;
+    border-color: var(--rail) transparent transparent;
+  }
+  figcaption {
+    display: flex;
+    gap: 2rem;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    align-items: baseline;
+    line-height: 1.5;
+  }
+  figcaption p:first-child {
+    max-width: 38ch;
+    color: #e0eee1;
+    font-size: 1.06rem;
+  }
+  figcaption p + p {
+    max-width: 52ch;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .row:hover,
+    .replay:hover {
+      background: #274831;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tracing .signal {
+      animation: travel 0.8s linear var(--delay) both;
+    }
+    .row.tracing {
+      animation: flash 0.4s var(--out) var(--delay);
+    }
+    .key.tracing {
+      animation: flash 0.4s var(--out) calc(var(--delay) + 0.6s);
+    }
+    .running .chip {
+      animation: compute 0.4s var(--out) 0.2s alternate infinite;
+    }
+    @keyframes travel {
+      0% {
+        opacity: 0;
+        stroke-dashoffset: 11;
+      }
+      10%,
+      90% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        stroke-dashoffset: -101;
+      }
+    }
+    @keyframes flash {
+      0% {
+        background: #28582e;
+        color: #e0ffca;
+        box-shadow: inset 0 0 0 1px #8eda68;
+      }
+    }
+    @keyframes compute {
+      to {
+        transform: scale(1.06);
+        background: #27662a;
+      }
+    }
+  }
+  @media (max-width: 65rem) {
+    .circuit {
+      grid-template-columns: 40% 28% 32%;
+    }
+    h4 {
+      gap: 0.35rem;
+    }
+    .destination h4 svg {
+      display: none;
+    }
+    .key code {
+      letter-spacing: 0.03em;
+    }
+    .lookup {
+      gap: 1rem 0.75rem;
+    }
+    label span {
+      padding-inline: 0.95rem;
+    }
+  }
+  @media (max-width: 54rem) {
+    .circuit {
+      display: block;
+    }
+    .processor {
+      height: 7rem;
+      overflow: clip;
+    }
+    .processor svg {
+      width: 7rem;
+      height: 100%;
+      left: 50%;
+      transform: translateX(-50%) rotate(90deg) scaleY(-2);
+    }
+    .chip {
+      width: 3.6rem;
+      font-size: 0.8rem;
+      box-shadow:
+        0 0 0 3px #17351e,
+        0 0 0 4px #6cb76988;
+    }
+    .chip span {
+      font-size: 1.8rem;
+    }
+    .row[aria-pressed='true'],
+    .key.picked {
+      border-radius: 0.35rem;
+    }
+    .destination h4 {
+      border-top: 1px solid var(--rail);
+      padding-top: 1rem;
+    }
+    .destination h4 svg {
+      display: block;
+    }
+    .field-name,
+    .fields-row {
+      height: 2.35rem;
+      line-height: 2.35rem;
+      font-size: 0.875rem;
+    }
+    .destination .tracks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.25rem;
+    }
+    .key {
+      justify-content: center;
+      padding: 0 0.25rem;
+      height: 2.4rem;
+    }
+    .key span {
+      display: none;
+    }
+    .lookup {
+      display: grid;
+      grid-template-columns: 1fr auto;
+    }
+    output {
+      grid-column: 1/-1;
+    }
+    figcaption {
+      display: grid;
+      gap: 0.65rem;
+    }
+    figcaption p + p {
+      max-width: none;
+    }
+  }
+  @media (max-width: 37rem) {
+    .pipe-top {
+      display: grid;
+      gap: 1rem;
+    }
+    .replay {
+      justify-self: start;
+      padding: 0.55rem 0.9rem;
+      min-height: 2.65rem;
+    }
+    .lookup {
+      grid-template-columns: 1fr;
+      justify-items: start;
+    }
+    .key code {
+      font-size: clamp(0.77rem, 3.45vw, 1rem);
+    }
+    .destination .tracks {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .pipeline {
+      padding: 1.25rem 1rem;
+    }
+    .fields-row,
+    .row {
+      padding-inline: 0.4rem;
+    }
+    .model {
+      font-size: 0.95rem;
+    }
+    .circuit {
+      margin: 1.35rem 0;
+    }
+    h4 span {
+      font-size: 0.875rem;
+    }
+  }
+</style>

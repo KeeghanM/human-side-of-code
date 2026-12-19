@@ -1,0 +1,140 @@
+---
+import { CopyCheck, ShieldCheck } from '@lucide/astro'
+---
+
+<div class='review-sample'>
+  <p class='sample-heading'>
+    <CopyCheck size={20} /> Agentic workflow · Example
+  </p>
+  <h3>“Find duplicate fields in this listing.”</h3>
+  <div class='proposals'>
+    <article>
+      <h4><span>Colour</span><span>Color</span></h4>
+      <p class='values'><span>Forest green</span><span>Forest green</span></p>
+      <p class='proposal'>Same value. Keep the UK spelling.</p>
+    </article>
+    <article>
+      <h4><span>Width</span><span>Packed width</span></h4>
+      <p class='values'><span>46 cm</span><span>52 cm</span></p>
+      <p class='proposal'>Keep both. One includes the packaging.</p>
+    </article>
+    <div class='decision'>
+      <button
+        type='button'
+        hidden
+        >Preview merge</button
+      >
+      <p role='status'><ShieldCheck size={18} /><span>Awaiting review</span></p>
+    </div>
+  </div>
+</div>
+<script>
+  const sample = document.querySelector<HTMLElement>('.review-sample')!
+  const button = sample.querySelector('button')!
+  const status = sample.querySelector('[role="status"] span')!
+  button.hidden = false
+  button.addEventListener('click', () => {
+    const done = sample.classList.toggle('merged')
+    button.textContent = done ? 'Reset example' : 'Preview merge'
+    status.textContent = done ? '3 fields kept' : 'Awaiting review'
+    sample.querySelector('article .proposal')!.textContent = done
+      ? 'One colour field. Both widths are intact.'
+      : 'Same value. Keep the UK spelling.'
+  })
+</script>
+<style>
+  .review-sample {
+    background:
+      radial-gradient(#76a87155 0.8px, transparent 1px) center / 14px 14px,
+      #dcefd3;
+    padding: clamp(1.25rem, 3vw, 3.5rem);
+    color: #10371c;
+    border-radius: 1rem;
+    min-width: 0;
+  }
+  .sample-heading,
+  .decision,
+  .decision p {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 560;
+  }
+  h3 {
+    max-width: 20ch;
+    margin: 1.4rem 0;
+    font-size: clamp(1.6rem, 2.25vw, 2.5rem);
+  }
+  .proposals {
+    border: 1px solid #b1cfa6;
+    border-radius: 0.8rem;
+    background: var(--paper);
+    padding: 0 clamp(0.85rem, 1.8vw, 2rem);
+  }
+  article,
+  .decision {
+    padding: 1.25rem 0;
+  }
+  article {
+    border-bottom: 1px solid #cedcc7;
+  }
+  h4,
+  .values {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  h4 {
+    color: var(--muted);
+    font-size: 0.93rem;
+  }
+  .values {
+    font-weight: 600;
+    font-size: clamp(1rem, 1.35vw, 1.26rem);
+  }
+  .proposal {
+    font-size: 1rem;
+    margin-top: 0.55rem;
+    line-height: 1.4;
+  }
+  .decision {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+  .decision p {
+    font-size: 0.9rem;
+  }
+  button {
+    background: var(--forest);
+    border-radius: 2rem;
+    color: white;
+    padding: 0.7rem 1rem;
+    font-weight: 570;
+  }
+  .merged article:first-child span:last-child {
+    display: none;
+  }
+  .merged article:first-child .values span {
+    color: var(--green-text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    button:hover {
+      background: #235d2d;
+    }
+  }
+  @media (max-width: 24rem) {
+    .review-sample {
+      padding: 1rem;
+    }
+    .values,
+    h4 {
+      gap: 0.3rem;
+    }
+    .decision {
+      align-items: start;
+      flex-direction: column;
+    }
+  }
+</style>
