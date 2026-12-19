@@ -1,0 +1,263 @@
+---
+import MainLayout from './MainLayout.astro'
+import { ChevronDown, ArrowUp } from '@lucide/astro'
+
+interface Props {
+  title: string
+  updated: string
+}
+const { title, updated } = Astro.props
+const [name, ...rest] = title.split(' ')
+const date = new Date(updated).toLocaleDateString('en-GB', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+})
+---
+
+<MainLayout seo={{ title: title + ' | Human Side of Code' }}>
+  <main
+    class='shell policy-page'
+    aria-labelledby='policy-title'
+  >
+    <header class='policy-header'>
+      <div>
+        <p class='minor'>
+          Legal · Last updated <time datetime={updated}>{date}</time>
+        </p>
+        <h1 id='policy-title'>
+          {name}
+          <em>{rest.join(' ').toLowerCase()}.</em>
+        </h1>
+      </div>
+      <details
+        hidden
+        class='policy-jump'
+      >
+        <summary
+          >Jump to section <ChevronDown
+            size={18}
+            aria-hidden='true'
+          /></summary
+        >
+        <nav aria-label='Jump to section'></nav>
+      </details>
+    </header>
+    <slot />
+    <a
+      class='policy-top'
+      href='#main-content'
+      >Back to top <ArrowUp
+        size={16}
+        aria-hidden='true'
+      /></a
+    >
+  </main>
+</MainLayout>
+
+<script>
+  const jump = document.querySelector<HTMLDetailsElement>('.policy-jump')!
+  const links = jump.querySelector('nav')!
+  for (const section of document.querySelectorAll<HTMLElement>(
+    '.policy-page > section[id]'
+  )) {
+    const link = document.createElement('a')
+    link.href = '#' + section.id
+    link.textContent = section.querySelector('h2')!.textContent
+    links.append(link)
+  }
+  jump.hidden = false
+  links.addEventListener('click', () => {
+    jump.open = false
+  })
+  document.addEventListener('click', (event) => {
+    if (!jump.contains(event.target as Node)) jump.open = false
+  })
+  document.addEventListener('focusin', (event) => {
+    if (!jump.contains(event.target as Node)) jump.open = false
+  })
+  jump.addEventListener('keydown', (event) => {
+    if (jump.open && event.key === 'Escape') {
+      jump.open = false
+      jump.querySelector('summary')!.focus()
+    }
+  })
+</script>
+
+<style is:global>
+  .policy-page {
+    max-width: 72rem;
+    padding-block: clamp(2.6rem, 5vw, 5rem) var(--pad);
+    overflow-wrap: anywhere;
+  }
+  .policy-page > section,
+  .policy-header {
+    display: grid;
+    grid-template-columns: minmax(0, 2.15fr) minmax(16rem, 1fr);
+    column-gap: clamp(2rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .policy-header {
+    padding-bottom: clamp(2rem, 4.2vw, 4rem);
+    align-items: end;
+  }
+  .policy-header .minor {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 550;
+  }
+  .policy-header .minor:before {
+    display: inline-block;
+    margin-right: 0.7rem;
+  }
+  .policy-header h1 {
+    font-size: clamp(2.55rem, 6.3vw, 5.85rem);
+    line-height: 1.04;
+    margin-block: 1.2rem 0;
+    text-wrap: pretty;
+  }
+  .policy-page section a,
+  .policy-top {
+    color: var(--green-text);
+    text-underline-offset: 0.18em;
+    text-decoration: underline;
+    text-decoration-color: #80b577;
+  }
+  .policy-page a:hover {
+    color: var(--forest);
+    text-decoration-color: currentColor;
+  }
+  .policy-jump {
+    position: relative;
+    justify-self: start;
+    max-width: 100%;
+  }
+  .policy-jump summary,
+  .policy-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-weight: 550;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+  .policy-jump summary {
+    cursor: pointer;
+    border: 1px solid #bac6b8;
+    border-radius: 2rem;
+    padding: 0.8rem 1.15rem;
+    list-style: none;
+    color: var(--forest);
+  }
+  .policy-jump summary::-webkit-details-marker {
+    display: none;
+  }
+  .policy-jump[open] summary,
+  .policy-jump summary:hover {
+    background: #e8f5e3;
+    border-color: #a4c49c;
+  }
+  .policy-jump[open] svg {
+    transform: rotate(180deg);
+  }
+  .policy-jump nav {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + 0.65rem);
+    left: 0;
+    width: min(24rem, 100vw - 2 * var(--gutter));
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: 0.45rem;
+    box-shadow: 0 8px 28px #0d281315;
+    max-height: min(26rem, 50vh);
+    overflow-y: auto;
+  }
+  .policy-jump a {
+    display: block;
+    padding: 0.7rem 0.85rem;
+    line-height: 1.4;
+    border-radius: 0.6rem;
+  }
+  .policy-jump a:hover,
+  .policy-jump a:focus-visible {
+    background: #e8f5e3;
+    outline-offset: -2px;
+  }
+  .policy-page > section {
+    border-top: 1px solid var(--line);
+    padding-block: clamp(2rem, 4vw, 3.65rem);
+    font-size: clamp(1.05rem, 1.34vw, 1.18rem);
+    line-height: 1.65;
+    letter-spacing: -0.012em;
+    color: #313b32;
+  }
+  .policy-page h2 {
+    color: var(--ink);
+    font-size: clamp(1.5rem, 2.35vw, 2.15rem);
+    letter-spacing: -0.036em;
+    line-height: 1.18;
+    font-weight: 600;
+    text-wrap: pretty;
+    margin-bottom: 1.2rem;
+  }
+  .policy-page h2 span {
+    color: var(--green-text);
+    font-variant-numeric: tabular-nums;
+  }
+  .policy-page strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .policy-page section :is(p, ul) + :is(p, ul) {
+    margin-top: 1em;
+  }
+  .policy-page ul {
+    padding-left: 1.2em;
+    list-style: disc outside;
+  }
+  .policy-page li + li {
+    margin-top: 0.5em;
+  }
+  .policy-page li::marker {
+    color: var(--green-text);
+  }
+  .policy-page aside {
+    border-radius: 1rem;
+    padding: clamp(1.15rem, 2vw, 1.7rem);
+    background: #e7f3e1;
+    color: #314936;
+    font-size: 1rem;
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+  }
+  .policy-page aside p:first-child strong {
+    color: var(--forest);
+    font-size: 1.12rem;
+    letter-spacing: -0.02em;
+  }
+  .policy-page section aside p + p {
+    margin-top: 0.55rem;
+  }
+  .policy-top {
+    margin-top: 1rem;
+  }
+  @media (min-width: 52rem) {
+    .policy-jump nav {
+      width: clamp(16rem, 25.5vw, 21rem);
+    }
+  }
+  @media (max-width: 51.99rem) {
+    .policy-header,
+    .policy-page > section {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.45rem;
+    }
+    .policy-page {
+      max-width: 40rem;
+    }
+    .policy-jump nav {
+      width: min(23rem, 100vw - 2 * var(--gutter));
+    }
+  }
+</style>

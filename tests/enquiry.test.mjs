@@ -32,6 +32,7 @@ test('Route enquiries without sending email', async (t) => {
       },
     ],
     ['contact', 7, { service: 'advisory', message: 'Review a quote' }],
+    ['contact', 7, { service: 'cto', message: 'Help our delivery team' }],
     [
       'coaching',
       6,
@@ -54,6 +55,9 @@ test('Route enquiries without sending email', async (t) => {
     assert.ok(url.endsWith('/smtp/email'))
     assert.equal(mail.replyTo.email, 'studio@example.org')
     assert.equal(mail.to.length, 1)
+    if (data.service === 'cto') assert.match(mail.subject, /Fractional CTO/)
+    if (data.service === 'advisory')
+      assert.match(mail.subject, /Two-day technical review/)
     assert.ok(!mail.cc)
     assert.deepEqual(list.listIds, [id])
     assert.ok(

@@ -12,23 +12,27 @@ import Poster from './Poster.astro'
       <h2>Selected work</h2><a
         class='lined'
         href='/work'
-        >View all work</a>
+        >View all work</a
+      >
     </div>
     <p class='about-work'>
-      A selection of Keeghan's own products and projects from previous roles.
+      Two problems I tackled with my team and one from my own chessboard. Try
+      the AI review and vehicle search demos.
     </p>
     <div class='folio'>
       {
-        projects.map((p) => (
-          <a href={'/work#' + p.slug}>
-            <div>
-              <Poster project={p.slug} />
-            </div>
-            <p class='meta'>{p.area}</p>
-            <h3>{p.title}</h3>
-            <p>{p.detail}</p>
-          </a>
-        ))
+        projects
+          .filter((p) => p.featured)
+          .map((p) => (
+            <a href={'/work#' + p.slug}>
+              <div>
+                <Poster project={p.slug} />
+              </div>
+              <p class='meta'>{p.area}</p>
+              <h3>{p.title}</h3>
+              <p>{p.detail}</p>
+            </a>
+          ))
       }
     </div>
   </div>

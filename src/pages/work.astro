@@ -2,46 +2,99 @@
 import MainLayout from '../layouts/MainLayout.astro'
 import { projects } from '../lib/studio'
 import Poster from '../components/studio/Poster.astro'
+import AgentReview from '../components/studio/AgentReview.astro'
+import FitmentExample from '../components/studio/FitmentExample.astro'
 ---
 
 <MainLayout
   seo={{
-    title: 'Selected work | Human Side of Code',
+    title: 'Problems I’ve solved | Human Side of Code',
     description:
-      'Explore Keeghan’s projects in chess training, customer analytics and website search.',
+      'See how Keeghan McGarry and his teams tackled complex business problems, from choosing a new location to checking product data with AI.',
   }}
 >
   <main class='shell'>
-    <header class='page-intro'>
-      <p class='minor'>Selected work</p>
-      <h1>From chessboards<br />to <em>boardrooms.</em></h1>
+    <header class='page-intro work-intro'>
+      <p class='minor'>Selected work · Keeghan McGarry</p>
+      <h1>Problems <em>I've solved.</em></h1>
       <p class='lead'>
-        A few things I've built, both on my own and with teams I've led in
-        previous roles.
+        A shopper needs to know if a part fits. A director needs to know where
+        to open the next gym. My first question is the same either way. "Can you
+        show me how you decide that today?"
       </p>
+      <nav
+        class='project-index'
+        aria-label='Jump to a project'
+      >
+        {
+          projects.map((p) => (
+            <a
+              class='lined'
+              href={'#' + p.slug}
+            >
+              {p.label}
+            </a>
+          ))
+        }
+      </nav>
     </header>
     {
       projects.map((p) => (
         <section
-          class='split block-pad case ruled'
+          class:list={[
+            'split block-pad case ruled',
+            { 'fitment-case': p.slug === 'vehicle' },
+          ]}
           id={p.slug}
+          aria-labelledby={p.slug + '-heading'}
         >
-          <Poster project={p.slug} />
+          {p.slug === 'workflow' ? (
+            <AgentReview />
+          ) : p.slug === 'vehicle' ? (
+            <div class='intro'>
+              <p class='minor'>{p.area}</p>
+              <h2 id={p.slug + '-heading'}>{p.title}</h2>
+              <a
+                class='lined'
+                href='#pipeline'
+              >
+                Try the fitment demo
+              </a>
+            </div>
+          ) : (
+            <Poster project={p.slug} />
+          )}
           <div class='intro'>
-            <p class='minor'>{p.area}</p>
-            <h2>{p.title}</h2>
+            {p.slug !== 'vehicle' && (
+              <>
+                <p class='minor'>{p.area}</p>
+                <h2 id={p.slug + '-heading'}>{p.title}</h2>
+              </>
+            )}
             {p.story.map((para) => (
               <p>{para}</p>
             ))}
-            {p.slug === 'chess' && (
-              <a
-                class='lined'
-                href='https://www.chesstraining.app/'
-              >
-                Visit ChessTraining.app
-              </a>
+            {p.tools && (
+              <div class='case-tools'>
+                {p.tools.map((tool) => (
+                  <details>
+                    <summary>
+                      <span>
+                        <strong>{tool.name}</strong>
+                        {tool.headline}
+                      </span>
+                      <span
+                        aria-hidden='true'
+                        class='case-toggle'
+                      />
+                    </summary>
+                    <p>{tool.story}</p>
+                  </details>
+                ))}
+              </div>
             )}
           </div>
+          {p.slug === 'vehicle' && <FitmentExample />}
         </section>
       ))
     }

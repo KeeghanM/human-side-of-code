@@ -32,6 +32,7 @@ export const saveContact = (
 const topics = {
   engineering: 'Software project',
   advisory: 'Two-day technical review',
+  cto: 'Fractional CTO support',
   general: 'General enquiry',
   coaching: 'Coaching',
   academy: 'Academy interest',

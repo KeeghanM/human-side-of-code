@@ -1,30 +1,14 @@
 ---
-import { hygraphRequest } from '../../lib/hygraph-client.ts'
-import { query } from '../../lib/graphql-api.ts'
 import MainLayout from '../../layouts/MainLayout.astro'
 import Newsletter from '../../components/sign-up/newsletter.astro'
-import { useCMS, listArticles } from '../../lib/articles'
+import { getArticle, listArticles } from '../../lib/articles'
+
 export async function getStaticPaths() {
-  if (!useCMS) return []
   return (await listArticles()).map(({ slug }) => ({ params: { slug } }))
 }
 const { slug } = Astro.params
-const articleQuery = query((q) => [
-  q.article({ where: { slug } }, (a) => [
-    a.title,
-    a.content((c) => [c.html, c.text]),
-    a.publishedAt,
-  ]),
-])
-
-const articleResponse = await hygraphRequest(articleQuery)
-
-// Check if the article exists, if not redirect to 404 page
-if (!articleResponse.article) {
-  return Astro.redirect('/404')
-}
-const { article } = articleResponse
-
+const article = await getArticle(slug!)
+if (!article) throw new Error('Missing listed article: ' + slug)
 const { title, content, publishedAt } = article
 ---
 
@@ -42,53 +26,113 @@ const { title, content, publishedAt } = article
   }}
 >
   <main class='shell essay block-pad'>
-    <h1 class=''>{title}</h1>
-    {
-      publishedAt && (
-        <p class='minor'>
-          Published on {new Date(publishedAt).toLocaleDateString('en-GB')}
-        </p>
-      )
-    }
-    <article
-      set:html={content.html}
-      class='mt-4 mb-24 leading-relaxed'
-    />
+    <header>
+      <a
+        class='lined'
+        href='/articles/'
+        >All articles</a
+      >
+      <h1>{title}</h1>
+      <p class='minor'>
+        Keeghan McGarry
+        {
+          publishedAt && (
+            <time datetime={publishedAt}>
+              {' '}
+              ·{' '}
+              {new Date(publishedAt).toLocaleDateString('en-GB', {
+                dateStyle: 'long',
+                timeZone: 'Europe/London',
+              })}
+            </time>
+          )
+        }
+      </p>
+    </header>
+    <article set:html={content.html} />
+    <a
+      class='lined'
+      href='/articles/'
+      >Back to all articles</a
+    >
   </main>
   <Newsletter />
 </MainLayout>
 
-<style is:inline>
-  article > * + * {
-    margin-top: 1.2em;
+<style>
+  header a,
+  main > a {
+    color: var(--green-text);
+    font-weight: 550;
   }
-
-  article h2 {
-    font-size: 1.5rem;
-    font-weight: bold;
+  header a {
+    margin-bottom: 2.2rem;
   }
-
-  article h3 {
-    font-size: 1.25rem;
-    font-weight: bold;
+  main > a {
+    margin-top: 3rem;
   }
-
-  article h4 {
-    font-size: 1.125rem;
-    font-weight: bold;
+  .essay h1 {
+    font-size: clamp(2.35rem, 5vw, 4.6rem);
+    overflow-wrap: anywhere;
+    line-height: 1.05;
   }
-
-  article a {
-    color: var(--color-primary);
+  .essay .minor {
+    flex-wrap: wrap;
+    gap: 0.55rem;
   }
-
-  article ul {
+  .essay article {
+    border-top: 1px solid var(--line);
+    padding-top: 2.35rem;
+    font-size: clamp(1.07rem, 1.5vw, 1.2rem);
+    line-height: 1.7;
+    letter-spacing: -0.012em;
+    overflow-wrap: anywhere;
+  }
+  article > :global(* + *) {
+    margin-top: 1em;
+  }
+  article :global(:is(h2, h3, h4)) {
+    font-size: clamp(1.4rem, 2.2vw, 1.65rem);
+    line-height: 1.2;
+    margin-top: 1.7em;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    text-wrap: pretty;
+  }
+  article :global(h2) {
+    font-size: clamp(1.8rem, 3vw, 2.45rem);
+  }
+  article :global(a) {
+    color: var(--green-text);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  article :global(ul),
+  article :global(ol) {
+    padding-left: 1.35em;
     list-style: disc;
-    padding-left: 1.5rem;
   }
-
-  article ol {
+  article :global(ol) {
     list-style: decimal;
-    padding-left: 1.5rem;
+  }
+  article :global(li + li) {
+    margin-top: 0.55em;
+  }
+  article :global(li::marker) {
+    color: var(--green-text);
+  }
+  article :global(blockquote) {
+    font-size: 1.14em;
+    font-weight: 520;
+    padding-left: 1em;
+    border-left: 3px solid var(--green);
+    margin-block: 1.6em;
+  }
+  article :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.6rem;
+    margin-block: 2rem;
   }
 </style>

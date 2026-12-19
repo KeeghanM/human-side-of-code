@@ -8,7 +8,7 @@ import { ChevronDown, Mail } from '@lucide/astro'
   seo={{
     title: 'Get in touch | Human Side of Code',
     description:
-      'Talk to Keeghan about a build, an independent technical review, coaching or the Academy.',
+      'Talk to Keeghan about a business problem, software and AI, fractional CTO support, a technical review, coaching or the Academy.',
   }}
 >
   <main class='shell split contact block-pad'>
@@ -16,12 +16,12 @@ import { ChevronDown, Mail } from '@lucide/astro'
       <p class='minor'>Contact</p>
       <h1>Let's <em>talk.</em></h1>
       <p class='lead'>
-        Tell me what's going on, even if you're still figuring out what you
-        need. I read every enquiry myself.
+        Tell me what you're trying to do and what's getting in the way. A real
+        example helps. A couple of sentences is plenty.
       </p>
       <p class='availability'>
-        I take on a limited number of projects alongside my day job. I'll
-        confirm timing and costs before we get started.
+        I read every enquiry myself. I take on a small number of projects at a
+        time and will confirm availability and costs with you first.
       </p>
       <a
         href='mailto:hello@humansideofcode.org'
@@ -42,10 +42,16 @@ import { ChevronDown, Mail } from '@lucide/astro'
               <option value='general'>I'm not sure yet</option>
               {
                 services.map((s) => (
-                  <option value={s.slug}>
-                    {s.title}
-                    {s.slug === 'advisory' ? ' · £1,000 review' : ''}
-                  </option>
+                  <>
+                    {s.slug === 'advisory' && (
+                      <option value='cto'>Advisory · Fractional CTO</option>
+                    )}
+                    <option value={s.slug}>
+                      {s.title}
+                      {s.slug === 'engineering' ? ' · Software and AI' : ''}
+                      {s.slug === 'advisory' ? ' · £1,000 review' : ''}
+                    </option>
+                  </>
                 ))
               }
             </select><ChevronDown size={18} /></span
@@ -163,7 +169,7 @@ import { ChevronDown, Mail } from '@lucide/astro'
           >
         </fieldset>
         <label
-          ><span id='prompt'>What would you like to talk about?</span><textarea
+          ><span id='prompt'>What would you like to change?</span><textarea
             required
             name='message'
             maxlength='4000'
@@ -179,11 +185,13 @@ import { ChevronDown, Mail } from '@lucide/astro'
               name='website'
               tabindex='-1'
               autocomplete='off'
-            /></label>
+            /></label
+          >
         </div>
         <p class='notice'>
           I'll only use these details to respond to your enquiry. <a
-            href='/legal/privacy'>Privacy policy</a>
+            href='/legal/privacy'>Privacy policy</a
+          >
         </p>
         <button class='pill primary'>Send enquiry</button>
       </form>
@@ -204,7 +212,12 @@ import { ChevronDown, Mail } from '@lucide/astro'
   const status = document.querySelector<HTMLElement>('#response')!
   const isPreview = import.meta.env.PUBLIC_STUDIO_PREVIEW === 'true'
   const variant: Record<string, string[]> = {
-    general: ['What would you like to talk about?', 'contact', 'message'],
+    general: ['What would you like to change?', 'contact', 'message'],
+    cto: [
+      'Where could your team use some leadership or direction?',
+      'contact',
+      'message',
+    ],
     engineering: [
       'How do you do it today, and where does it get awkward?',
       'contact',

@@ -1,5 +1,5 @@
 ---
-import { listArticles, useCMS } from '../../lib/articles'
+import { listArticles } from '../../lib/articles'
 interface Props {
   limit?: number
 }
@@ -9,9 +9,7 @@ const articles = await listArticles()
 <div class='writing'>
   {
     articles.slice(0, Astro.props.limit).map((article) => (
-      <a
-        href={`${useCMS ? '' : 'https://www.humansideofcode.org'}/articles/${article.slug}`}
-      >
+      <a href={'/articles/' + article.slug + '/'}>
         <time datetime={article.publishedAt ?? undefined}>
           {article.publishedAt &&
             new Date(article.publishedAt).toLocaleDateString('en-GB', {

@@ -12,6 +12,351 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
   aria-hidden='true'
 >
   {
+    project === 'workflow' && (
+      <g>
+        <rect
+          width='500'
+          height='424'
+          fill='#123820'
+        />
+        <g
+          stroke='#44714a'
+          stroke-width='1.5'
+          fill='none'
+          transform='rotate(-24 250 212)'
+        >
+          {range(16).map((i) => (
+            <path
+              d={`M-100 ${i * 40 - 70}h700`}
+              stroke-dasharray='10 7 60 15 130 12'
+            />
+          ))}
+        </g>
+        <g
+          stroke='#0c2415'
+          stroke-width='8'
+          stroke-linejoin='round'
+          stroke-linecap='round'
+        >
+          <path
+            d='M107 89h208a26 26 0 0 1 26 26v111a26 26 0 0 1-26 26H192l-63 48v-48h-22a26 26 0 0 1-26-26V115a26 26 0 0 1 26-26Z'
+            fill='#70d747'
+            transform='translate(-6 -20)'
+          />
+          <path
+            d='M122 118h150m-150 35h86m-86 35h49'
+            fill='none'
+          />
+          <path
+            d='M211 174h176a29 29 0 0 1 29 29v93a29 29 0 0 1-29 29h-13v42l-56-42H211a29 29 0 0 1-29-29v-93a29 29 0 0 1 29-29Z'
+            fill='#f9fbf4'
+          />
+          <path
+            d='m246 246 36 34 68-66'
+            stroke='#258213'
+            stroke-width='20'
+            fill='none'
+          />
+        </g>
+      </g>
+    )
+  }
+  {
+    project === 'forecasting' && (
+      <g>
+        <rect
+          width='500'
+          height='424'
+          fill='#e1ebd9'
+        />
+        <circle
+          cx='428'
+          cy='92'
+          r='108'
+          fill='#c8e7b5'
+        />
+        <g transform='rotate(-9 250 212)'>
+          <rect
+            x='65'
+            y='97'
+            width='373'
+            height='260'
+            rx='17'
+            fill='#15351c'
+          />
+          <rect
+            x='58'
+            y='82'
+            width='373'
+            height='260'
+            rx='17'
+            fill='#fafbf6'
+            stroke='#15351c'
+            stroke-width='7'
+          />
+          <g
+            fill='none'
+            stroke-width='6'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+          >
+            {[113, 201, 289, 377].map((x) => (
+              <path
+                d={`M${x} 65v35`}
+                stroke='#15351c'
+                stroke-width='12'
+              />
+            ))}
+            {range(5).map((i) => (
+              <path
+                d={`M88 ${i * 42 + 135}h310`}
+                stroke='#d3dec9'
+                stroke-width='2'
+              />
+            ))}
+            <path
+              d='M91 276l48-52 42 23 64-45 38 22 47-51 66 33'
+              stroke='#15351c'
+              stroke-width='9'
+            />
+            <path
+              d='M245 202l39-33 39 16 74-50'
+              stroke='#339618'
+              stroke-dasharray='11 13'
+              stroke-width='8'
+            />
+            <circle
+              cx='245'
+              cy='202'
+              r='12'
+              fill='#72df40'
+              stroke='#15351c'
+            />
+          </g>
+        </g>
+      </g>
+    )
+  }
+  {
+    project === 'vehicle' && (
+      <g>
+        <rect
+          width='500'
+          height='424'
+          fill='#d9efcc'
+        />
+        <circle
+          cx='364'
+          cy='113'
+          r='75'
+          fill='#fffef6'
+        />
+        <path
+          d='M-15 204 87 95q9-9 18-2l108 97 33-27q8-6 15-2l115 78H-15Z'
+          fill='#9ad77a'
+        />
+        <path
+          d='M0 232 140 169l135 46 145-93q14-9 27 1l53 40v153H0Z'
+          fill='#68ba43'
+        />
+        <path
+          d='M0 198q89 6 243 56 108-22 257-61v119H0Z'
+          fill='#278332'
+        />
+        <g
+          stroke='#163a22'
+          fill='none'
+          stroke-width='4'
+          stroke-linecap='round'
+        >
+          <path d='m177 75 12 6 11-10m22-16 9 5 10-8' />
+        </g>
+        <path
+          fill='#f8f9ed'
+          d='M0 288h500v136H0z'
+        />
+        <path
+          fill='#badba9'
+          d='M0 354h120l-40 12H0zm166 0h125l-11 12H135zm183 0h151v12H370z'
+        />
+        <ellipse
+          cx='253'
+          cy='306'
+          rx='207'
+          ry='13'
+          fill='#a6c797'
+        />
+        <g
+          stroke-linecap='round'
+          stroke-linejoin='round'
+          stroke='#112818'
+          stroke-width='6'
+        >
+          <path
+            d='M97 145v-15h167v15'
+            fill='none'
+          />
+          <path
+            fill='#fcfcf2'
+            d='M50 250v-65l13-31q4-9 14-9h207q14 0 23 10l52 56 64 10q16 2 20 19l6 42H53Z'
+          />
+          <path
+            d='M73 213v-24l11-25h197q8 0 13 6l40 43Z'
+            fill='#bce7a5'
+          />
+          <path
+            d='M73 213v-22l11-27h67v49Z'
+            fill='#d9efcc'
+            stroke='none'
+          />
+          <path
+            d='M73 213v-24l11-25h197q8 0 13 6l40 43Zm78-48v46m91-46v46'
+            fill='none'
+          />
+          <g
+            fill='#12281a'
+            stroke='none'
+          >
+            {[182, 269].map((x) => (
+              <path
+                transform={`translate(${x} 179)`}
+                d='M0 4q0-4 5-4h8q4 0 4 4v9H4ZM3 16h15l9 18H10Z'
+              />
+            ))}
+          </g>
+          <path
+            d='M83 204h58'
+            stroke='#278332'
+            stroke-width='8'
+          />
+          <path
+            d='M50 234h12v14H50zm376-7 14 5 4 14h-18Z'
+            fill='#44bf19'
+            stroke-width='4'
+          />
+          <path
+            d='M167 229h17m75 0h17m-125-13v20m91-21v52m100-46v14'
+            fill='none'
+            stroke-width='4'
+          />
+          <path
+            d='M42 264h412v19H42Z'
+            fill='#44bf19'
+          />
+          {[119, 370].map((x) => (
+            <g transform={`translate(${x} 274)`}>
+              <path
+                d='M-48 8v-8a48 48 0 0 1 96 0v8Z'
+                fill='#f9faf2'
+              />
+              <circle
+                r='36'
+                fill='#13291a'
+              />
+              <circle
+                r='19'
+                fill='#f9faf2'
+                stroke='none'
+              />
+              <circle
+                r='6'
+                fill='#13291a'
+                stroke='none'
+              />
+            </g>
+          ))}
+        </g>
+      </g>
+    )
+  }
+  {
+    project === 'listings' && (
+      <g>
+        <rect
+          width='500'
+          height='424'
+          fill='#082f18'
+        />
+        <g
+          fill='none'
+          stroke='#2f6438'
+          stroke-width='1.7'
+        >
+          {range(24).map((i) => (
+            <circle
+              cx='250'
+              cy='212'
+              r={95 + i * 12}
+            />
+          ))}
+        </g>
+        <g
+          stroke='#102616'
+          stroke-width='6'
+          stroke-linejoin='round'
+        >
+          <g transform='rotate(-13 206 208)'>
+            <rect
+              x='80'
+              y='72'
+              width='210'
+              height='258'
+              rx='12'
+              fill='#c3edaa'
+            />
+            <path
+              d='M101 96h168v125H101Z'
+              fill='#f9f9f6'
+            />
+            <circle
+              cx='144'
+              cy='131'
+              r='16'
+              fill='#44bf19'
+              stroke='none'
+            />
+            <path
+              d='M101 197l50-40 34 28 45-53 39 34v55H101Z'
+              fill='#44bf19'
+            />
+            <path
+              d='M102 250h121m-121 22h162m-162 22h92'
+              stroke-linecap='round'
+            />
+          </g>
+          <g transform='rotate(12 299 218)'>
+            <rect
+              x='208'
+              y='90'
+              width='201'
+              height='260'
+              rx='12'
+              fill='#f9f9f6'
+            />
+            <path
+              d='M232 131h86M232 158h147m-147 22h120m-120 22h97m-97 22h147m-147 22h134'
+              stroke-linecap='round'
+              stroke-width='9'
+            />
+            <rect
+              x='232'
+              y='277'
+              width='150'
+              height='45'
+              rx='22.5'
+              fill='#44bf19'
+            />
+            <path
+              d='M290 299l11 10 20-21'
+              fill='none'
+              stroke-linecap='round'
+            />
+          </g>
+        </g>
+      </g>
+    )
+  }
+  {
     project === 'chess' && (
       <g>
         <rect
@@ -157,6 +502,199 @@ const range = (n: number) => Array.from({ length: n }, (_, i) => i)
           >
             <path d='M199 144h58m-70 35h115m-103 35h88' />
           </g>
+        </g>
+      </g>
+    )
+  }
+  {
+    project === 'warehouse' && (
+      <g>
+        <rect
+          width='500'
+          height='424'
+          fill='#edeee6'
+        />
+        <g
+          fill='none'
+          stroke='#d0d5c9'
+          stroke-width='2'
+        >
+          {range(21).map((i) => (
+            <path
+              d={`M-5 ${i * 37 - 250}l520 275 M-5 ${i * 37 - 250}l520 -275`}
+            />
+          ))}
+        </g>
+        <path
+          d='M0 299l170-94 230 88-147 79L0 349Z'
+          fill='#c5cebc'
+        />
+        <g
+          stroke='#142618'
+          stroke-width='7'
+          stroke-linejoin='round'
+        >
+          <path
+            d='M105 126l145-77 145 77v159l-145 78-145-78Z'
+            fill='#f9faf6'
+          />
+          <path
+            d='M250 205l145-79v159l-145 78Z'
+            fill='#bedaa9'
+          />
+          <path
+            d='M105 126l145-77 145 77-145 79Z'
+            fill='#fff'
+          />
+          <path
+            d='M166 94l41-22 145 78v67l-20-2-21 24v-67Z'
+            fill='#44bf19'
+            stroke-width='4.5'
+          />
+        </g>
+        <g
+          transform='matrix(1 .54 0 1 126 207)'
+          fill='#142618'
+        >
+          <path
+            d='M1 0h72v61H1Z'
+            fill='#e1e8da'
+          />
+          <path d='M8 8h33v6H8zm0 12h47v4H8zm0 12h5v19H8zm8 0h3v19h-3zm6 0h7v19h-7zm11 0h2v19h-2zm5 0h5v19h-5zm8 0h3v19h-3zm6 0h8v19h-8zm11 0h3v19h-3Z' />
+        </g>
+        <path
+          d='M305 294l54-29'
+          stroke='#142618'
+          stroke-linecap='round'
+          stroke-width='6'
+        />
+      </g>
+    )
+  }
+  {
+    project === 'checkout' && (
+      <g>
+        <rect
+          width='500'
+          height='424'
+          fill='#1b7410'
+        />
+        <g transform='rotate(-11 250 212)'>
+          {range(19).map((i) => (
+            <path
+              d={`M${-40 + (i % 4) * 44} ${i * 33 - 73}h500`}
+              stroke='#60a551'
+              stroke-width='1.6'
+              stroke-dasharray='80 14 25 16 100 42'
+            />
+          ))}
+          <path
+            d='M147 147h209l25 204H128Z'
+            fill='#10391b'
+          />
+          <g
+            stroke='#102817'
+            stroke-linecap='round'
+            stroke-linejoin='round'
+          >
+            <path
+              d='M154 131h210l22 205H132Z'
+              fill='#f9faf6'
+              stroke-width='8'
+            />
+            <path
+              d='M206 156V113a53 53 0 0 1 106 0v43'
+              stroke-width='13'
+              fill='none'
+            />
+            <path
+              d='M78 176h100m-132 42h77m-34 43h79'
+              fill='none'
+              stroke-width='10'
+            />
+            <circle
+              cx='265'
+              cy='242'
+              r='62'
+              fill='#44bf19'
+              stroke-width='6'
+            />
+            <path
+              d='m237 242 20 20 37-42'
+              fill='none'
+              stroke-width='12'
+            />
+          </g>
+        </g>
+      </g>
+    )
+  }
+  {
+    project === 'parts' && (
+      <g>
+        <rect
+          width='500'
+          height='424'
+          fill='#18291d'
+        />
+        <g
+          stroke='#45634c'
+          fill='none'
+          stroke-width='1.3'
+        >
+          {range(14).map((i) => (
+            <path d={`M0 ${18 + i * 36}h500M${28 + i * 36} 0v424`} />
+          ))}
+          <circle
+            cx='250'
+            cy='212'
+            r='177'
+          />
+          <circle
+            cx='250'
+            cy='212'
+            r='150'
+          />
+          <path
+            d='M30 212h440M250 0v424'
+            stroke='#9dc99a'
+            stroke-dasharray='16 8'
+          />
+        </g>
+        <g transform='translate(250 212) rotate(12)'>
+          {range(12).map((i) => (
+            <path
+              fill='#78d64c'
+              d='M-30-108l9-44h42l9 44Z'
+              transform={`rotate(${i * 30})`}
+            />
+          ))}
+          <circle
+            r='120'
+            fill='#78d64c'
+          />
+          <circle
+            r='94'
+            fill='#316b30'
+          />
+          <circle
+            r='60'
+            fill='#f9f9f6'
+            stroke='#17281c'
+            stroke-width='6'
+          />
+          <path
+            fill='#17281c'
+            d='M-36 0a36 36 0 0 1 24-34v-11h24v11A36 36 0 1 1-36 0'
+          />
+          {range(6).map((i) => (
+            <circle
+              r='8'
+              cy='-78'
+              fill='#142618'
+              transform={`rotate(${i * 60})`}
+            />
+          ))}
         </g>
       </g>
     )

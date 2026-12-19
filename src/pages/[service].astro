@@ -14,36 +14,94 @@ const contact = '/contact?service=' + slug
 ---
 
 <MainLayout
-  seo={{ title: title + ' | Human Side of Code', description: service.summary }}
+  seo={{
+    title:
+      (slug === 'advisory' ? 'Fractional CTO & technical reviews' : title) +
+      ' | Human Side of Code',
+    description: service.summary,
+  }}
 >
   <main class='shell'>
     <header class='service-intro page-intro'>
       <div>
-        <p class='minor'>{title}</p>
+        <p class='minor'>
+          {slug === 'advisory' ? 'Advisory · Fractional CTO' : title}
+        </p>
         <h1>{headline}</h1>
         <p class='lead'>{brief}</p>
         <a
           class='pill primary'
-          href={contact}
-          >{action}</a
+          href={slug === 'advisory' ? '#support' : contact}
+          >{slug === 'advisory' ? 'Ways to work together' : action}</a
         >
       </div>
       <Glyph name={slug} />
     </header>
-    <section class='split ruled block-pad detail'>
+    {
+      slug === 'advisory' && (
+        <section
+          class='split ruled block-pad detail'
+          id='support'
+        >
+          <div>
+            <p class='minor'>Ongoing leadership</p>
+            <h2>Fractional CTO support</h2>
+          </div>
+          <div class='intro'>
+            <h3>Who owns the decision after the meeting?</h3>
+            <p>
+              If you're the founder, it's probably you. I can work alongside you
+              and your team to decide what to build, challenge a supplier's
+              proposal or get a stalled project moving again.
+            </p>
+            <p>
+              We agree which decisions I'll own, what your team will take on and
+              how we'll know it's working. Time and fees depend on the support
+              you need.
+            </p>
+            <a
+              class='pill dark'
+              href='/contact?service=cto'
+            >
+              Discuss CTO support
+            </a>
+          </div>
+        </section>
+      )
+    }
+    <section
+      class='split ruled block-pad detail'
+      id={slug === 'advisory' ? 'review' : undefined}
+    >
       <div class='intro'>
         <h2>{offer}</h2>
         {
+          slug === 'engineering' && (
+            <>
+              <p>
+                Some mistakes are easy to catch with a rule. Others need someone
+                to read the notes, check a second system and make a judgement.
+                An AI agent can do the digging and leave that judgement with
+                your team.
+              </p>
+              <a
+                class='lined'
+                href='/work#workflow'
+              >
+                See an agentic workflow
+              </a>
+            </>
+          )
+        }
+        {
           slug === 'advisory' && (
             <>
-              <>
-                <h3>£1,000 fixed fee</h3>
-                <p>
-                  Covers two days on one question, a written report and a
-                  handover. Implementation and ongoing support would be separate
-                  work.
-                </p>
-              </>
+              <h3>£1,000 fixed fee</h3>
+              <p>
+                Two days on one question. You get a written recommendation and a
+                handover to your team. Any work to put the decision into
+                practice is priced separately.
+              </p>
             </>
           )
         }

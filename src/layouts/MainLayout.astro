@@ -1,4 +1,5 @@
 ---
+import logo from '../../public/husoc-logo.svg?raw'
 import { SEO, type SEOProps } from 'astro-seo'
 import { Schema, type SchemaProps } from 'astro-seo-schema'
 import ConsentAndAnalytics from '../components/consent-and-analytics.astro'
@@ -11,6 +12,8 @@ interface Props {
   schema?: SchemaProps<any>['item']
 }
 const { seo, schema } = Astro.props
+// Keep the original green and reverse only the black lettering on the dark footer.
+const footerLogo = logo.replaceAll('fill="black"', 'fill="white"')
 const nav = [
   ['Services', '/#services'],
   ['Work', '/work'],
@@ -22,7 +25,7 @@ const path = Astro.url.pathname.replace(/\/$/, '')
 const defaults = {
   title: 'Human Side of Code',
   description:
-    'Independent software studio in Newcastle upon Tyne. Bespoke engineering, technical advice, coaching and coding classes.',
+    'Software and AI consultancy in Newcastle upon Tyne. Bespoke software, fractional CTO support, coaching and coding classes.',
 }
 ---
 
@@ -93,7 +96,7 @@ const defaults = {
   <body>
     <a
       class='skip'
-      href='#content'
+      href='#main-content'
       >Skip to content</a
     >
     <header class='shell mast'>
@@ -101,11 +104,11 @@ const defaults = {
         href='/'
         class='brand'
         ><img
-          src='/favicon.svg'
-          width='48'
-          height='40'
-          alt=''
-        />Human Side of Code</a
+          src='/husoc-logo.svg'
+          width='384'
+          height='289'
+          alt='Human Side of Code'
+        /></a
       >
       <nav
         id='main-nav'
@@ -141,7 +144,7 @@ const defaults = {
       >
     </header>
     <div
-      id='content'
+      id='main-content'
       tabindex='-1'
     >
       <slot />
@@ -174,16 +177,11 @@ const defaults = {
         <div class='foot-links'>
           <div>
             <a
-              class='brand'
               href='/'
-              ><img
-                src='/favicon.svg'
-                width='48'
-                height='40'
-                loading='lazy'
-                alt=''
-              />Human Side of Code</a
-            >
+              class='brand'
+              aria-label='Human Side of Code'
+              set:html={footerLogo}
+            />
             <p><Earth size={17} />Newcastle upon Tyne, UK</p>
             <a href='mailto:hello@humansideofcode.org'
               >hello@humansideofcode.org</a
@@ -204,7 +202,7 @@ const defaults = {
           <nav aria-label='Profiles'>
             <a href='https://github.com/KeeghanM'>GitHub</a><a
               href='https://www.linkedin.com/in/keeghan-mcgarry/'>LinkedIn</a
-            ><a href='https://keeghan.io'>Keeghan.io</a>
+            >
           </nav>
         </div>
         <p class='company'>
